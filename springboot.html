@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Spring Boot — CareerOS</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.page-hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:36px 20px 28px}
+.page-hero-inner{max-width:1280px;margin:0 auto}
+.page-hero h1{font-family:var(--display);font-size:clamp(24px,3.5vw,36px);font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.page-hero p{font-size:14px;color:var(--text2);max-width:600px;line-height:1.6}
+.page-hero-meta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.topic-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 6px 24px rgba(46,160,67,.1);text-decoration:none}
+.tc-head{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start}
+.tc-icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.tc-name{font-size:14.5px;font-weight:700;margin-bottom:3px}.tc-meta{font-size:11.5px;color:var(--text2)}
+.tc-prog{margin:0 18px 4px}.tc-prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px}
+.tc-foot{padding:10px 18px;background:var(--bg3);display:flex;gap:7px;border-top:1px solid var(--border)}
+.tc-btn{flex:1;padding:6px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font);border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s}
+.tc-btn:hover,.tc-btn.p{border-color:var(--green2);color:var(--green2);background:rgba(46,160,67,.06)}
+.tc-btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mini-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-decoration:none;color:var(--text);display:flex;gap:12px;transition:all .2s}
+.mini-card:hover{border-color:var(--green);text-decoration:none}
+.code-snippet{background:#0d1117;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px}
+.code-header{background:var(--bg3);padding:9px 14px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.code-header span:first-child{font-weight:600;color:var(--green2)}
+.code-body{padding:16px;font-family:var(--mono);font-size:13px;line-height:1.7;color:#e6edf3;overflow-x:auto;white-space:pre}
+.kw{color:#ff7b72}.ann{color:#ffa657}.str{color:#a5d6ff}.cm{color:#8b949e}.fn{color:#d2a8ff}.cls{color:#79c0ff}
+.step-timeline{display:flex;flex-direction:column;gap:0}
+.step-item{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+.step-item:last-child{border-bottom:none}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.step-desc{font-size:13px;color:var(--text2);line-height:1.5}
+@media(max-width:768px){.topic-grid,.mini-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" class="active">Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">AI Chat →</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobileMenu()">Home</a><a href="learn.html" onclick="closeMobileMenu()">DSA</a><a href="aptitude.html" onclick="closeMobileMenu()">Aptitude</a><a href="coding.html" onclick="closeMobileMenu()">Coding</a><a href="java.html" onclick="closeMobileMenu()">Java</a><a href="springboot.html" class="active" onclick="closeMobileMenu()">Spring Boot</a><a href="frontend.html" onclick="closeMobileMenu()">Frontend</a><a href="aws.html" onclick="closeMobileMenu()">AWS & Cloud</a><a href="systemdesign.html" onclick="closeMobileMenu()">System Design</a><a href="companies.html" onclick="closeMobileMenu()">Companies</a><a href="roadmaps.html" onclick="closeMobileMenu()">Roadmaps</a><a href="certifications.html" onclick="closeMobileMenu()">Certifications</a><a href="interview.html" onclick="closeMobileMenu()">Interview</a><a href="jobs.html" onclick="closeMobileMenu()">Jobs</a><a href="resume.html" onclick="closeMobileMenu()">Resume</a><a href="chatbot.html" onclick="closeMobileMenu()">AI Chat</a><a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">AI Chat →</a></div>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <h1>🌱 Spring Boot & Backend Development</h1>
+    <p>Build production-grade REST APIs, microservices, and backend systems with Java Spring Boot, Hibernate, and MySQL.</p>
+    <div class="page-hero-meta">
+      <span class="badge badge-green">8 Modules</span>
+      <span class="badge badge-orange">REST APIs · Microservices</span>
+      <span class="badge badge-blue">JWT · Security · JPA</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Spring Boot Learning Path</div></div>
+  <div class="step-timeline">
+    <div class="step-item"><div class="step-num">1</div><div><div class="step-name">Spring Core — IoC & Dependency Injection</div><div class="step-desc">Beans · ApplicationContext · @Autowired · @Component · @Configuration · BeanFactory</div></div></div>
+    <div class="step-item"><div class="step-num">2</div><div><div class="step-name">Spring Boot Basics — Auto Configuration</div><div class="step-desc">@SpringBootApplication · application.properties · Starters · Embedded Tomcat · DevTools</div></div></div>
+    <div class="step-item"><div class="step-num">3</div><div><div class="step-name">Spring MVC — Building REST APIs</div><div class="step-desc">@RestController · @GetMapping · @PostMapping · @RequestBody · @PathVariable · ResponseEntity</div></div></div>
+    <div class="step-item"><div class="step-num">4</div><div><div class="step-name">Spring Data JPA & Hibernate</div><div class="step-desc">@Entity · @Repository · JpaRepository · JPQL · Lazy/Eager · Relationships · Transactions</div></div></div>
+    <div class="step-item"><div class="step-num">5</div><div><div class="step-name">Spring Security & JWT Auth</div><div class="step-desc">Authentication · Authorization · JWT tokens · Role-based access · BCryptPasswordEncoder</div></div></div>
+    <div class="step-item"><div class="step-num">6</div><div><div class="step-name">Exception Handling & Validation</div><div class="step-desc">@ControllerAdvice · @ExceptionHandler · @Valid · ConstraintViolation · Custom exceptions</div></div></div>
+    <div class="step-item"><div class="step-num">7</div><div><div class="step-name">Microservices Architecture</div><div class="step-desc">Service decomposition · Eureka · Feign Client · API Gateway · Circuit Breaker · Kafka</div></div></div>
+    <div class="step-item"><div class="step-num">8</div><div><div class="step-name">Testing & Deployment</div><div class="step-desc">JUnit 5 · Mockito · @WebMvcTest · Docker · Maven · Actuator · CI/CD pipelines</div></div></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Module Details</div></div>
+  <div class="topic-grid">
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(46,160,67,.12)">🔌</div><div><div class="tc-name">REST API Design</div><div class="tc-meta">HTTP methods · Status codes · Swagger · HATEOAS · Versioning</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>30%</span></div><div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">🛠 Build</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(227,179,65,.12)">🗄️</div><div><div class="tc-name">Hibernate & JPA Deep Dive</div><div class="tc-meta">ORM · Entity lifecycle · N+1 problem · Caching · Named queries</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>20%</span></div><div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">🛠 Build</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(248,81,73,.12)">🔐</div><div><div class="tc-name">JWT Authentication</div><div class="tc-meta">Token generation · Validation · Refresh tokens · Spring Security config</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>15%</span></div><div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">🛠 Build</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(139,92,246,.12)">🧩</div><div><div class="tc-name">Microservices with Spring Cloud</div><div class="tc-meta">Eureka Server · Feign · Resilience4j · Config Server · Zipkin</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>8%</span></div><div class="progress-bar"><div class="progress-fill" style="width:8%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">🛠 Build</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(31,111,235,.12)">🐬</div><div><div class="tc-name">MySQL & Spring Data</div><div class="tc-meta">Schema design · Joins · Indexes · Spring Data queries · Pagination</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>35%</span></div><div class="progress-bar"><div class="progress-fill" style="width:35%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">🎯 Quiz</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(240,136,62,.12)">🧪</div><div><div class="tc-name">Testing Spring Boot Apps</div><div class="tc-meta">JUnit 5 · Mockito · MockMvc · @DataJpaTest · Integration tests</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>10%</span></div><div class="progress-bar"><div class="progress-fill" style="width:10%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Code Snippets</div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px">
+    <div class="code-snippet">
+      <div class="code-header"><span>REST Controller</span><span>Java · Spring Boot</span></div>
+      <div class="code-body"><span class="ann">@RestController</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/api/users"</span>)
+<span class="kw">public class</span> <span class="cls">UserController</span> {
+
+    <span class="ann">@Autowired</span>
+    <span class="kw">private</span> <span class="cls">UserService</span> userService;
+
+    <span class="ann">@GetMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">User</span>&gt; <span class="fn">getUser</span>(
+            <span class="ann">@PathVariable</span> <span class="cls">Long</span> id) {
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.<span class="fn">ok</span>(
+            userService.<span class="fn">findById</span>(id));
+    }
+}</div>
+    </div>
+    <div class="code-snippet">
+      <div class="code-header"><span>JPA Entity</span><span>Java · Hibernate</span></div>
+      <div class="code-body"><span class="ann">@Entity</span>
+<span class="ann">@Table</span>(name = <span class="str">"users"</span>)
+<span class="kw">public class</span> <span class="cls">User</span> {
+
+    <span class="ann">@Id</span>
+    <span class="ann">@GeneratedValue</span>(strategy = <span class="cls">GenerationType</span>.IDENTITY)
+    <span class="kw">private</span> <span class="cls">Long</span> id;
+
+    <span class="ann">@Column</span>(nullable = <span class="kw">false</span>, unique = <span class="kw">true</span>)
+    <span class="kw">private</span> <span class="cls">String</span> email;
+
+    <span class="ann">@OneToMany</span>(mappedBy = <span class="str">"user"</span>, cascade = <span class="cls">CascadeType</span>.ALL)
+    <span class="kw">private</span> <span class="cls">List</span>&lt;<span class="cls">Order</span>&gt; orders;
+}</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Mini Projects to Build</div></div>
+  <div class="mini-grid">
+    <a href="chatbot.html" class="mini-card"><div style="font-size:22px">🛒</div><div><div style="font-weight:700;margin-bottom:3px">E-Commerce REST API</div><div style="font-size:12px;color:var(--text2)">Products, orders, users, JWT auth, Stripe payments</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div style="font-size:22px">📝</div><div><div style="font-weight:700;margin-bottom:3px">Blog Platform API</div><div style="font-size:12px;color:var(--text2)">CRUD posts, comments, categories, user roles</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div style="font-size:22px">👩‍💼</div><div><div style="font-weight:700;margin-bottom:3px">Employee Management System</div><div style="font-size:12px;color:var(--text2)">Departments, leaves, payroll, reports</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div style="font-size:22px">🎓</div><div><div style="font-weight:700;margin-bottom:3px">Student Result Portal</div><div style="font-size:12px;color:var(--text2)">Marks, grades, PDF generation, email notifications</div></div></a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card" style="background:linear-gradient(135deg,rgba(46,160,67,.06),rgba(31,111,235,.06));border-color:rgba(46,160,67,.2);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px">
+    <div><div style="font-size:18px;font-weight:800;margin-bottom:6px">🤖 Ask AI — Spring Boot Help</div><div style="font-size:13.5px;color:var(--text2)">Get code examples, debug help, and architecture advice for any Spring Boot concept.</div></div>
+    <a href="chatbot.html" class="btn btn-green btn-lg" style="flex-shrink:0">Chat with AI →</a>
+  </div>
+</div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:18px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>All-in-one placement platform.</p></div>
+    <div class="footer-links"><h4>Modules</h4><ul><li><a href="java.html">Java</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="aws.html">AWS & Cloud</a></li><li><a href="frontend.html">Frontend</a></li></ul></div>
+    <div class="footer-links"><h4>Practice</h4><ul><li><a href="coding.html">Coding</a></li><li><a href="aptitude.html">Aptitude</a></li><li><a href="interview.html">Interview</a></li></ul></div>
+    <div class="footer-links"><h4>Career</h4><ul><li><a href="jobs.html">Jobs</a></li><li><a href="resume.html">Resume</a></li><li><a href="chatbot.html">AI Chat</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 CareerOS 🚀</span><span>Built for Indian engineers</span></div>
+</footer>
+<script src="nav.js"></script>
+</body>
+</html>

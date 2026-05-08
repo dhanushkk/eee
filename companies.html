@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Company-Wise Preparation — CareerOS</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.page-hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:36px 20px 28px}
+.page-hero-inner{max-width:1280px;margin:0 auto}
+.page-hero h1{font-family:var(--display);font-size:clamp(24px,3.5vw,36px);font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.page-hero p{font-size:14px;color:var(--text2);max-width:600px;line-height:1.6}
+.page-hero-meta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.topic-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 6px 24px rgba(46,160,67,.1);text-decoration:none}
+.tc-head{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start}
+.tc-icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.tc-name{font-size:14.5px;font-weight:700;margin-bottom:3px}.tc-meta{font-size:11.5px;color:var(--text2)}
+.tc-prog{margin:0 18px 4px}.tc-prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px}
+.tc-foot{padding:10px 18px;background:var(--bg3);display:flex;gap:7px;border-top:1px solid var(--border)}
+.tc-btn{flex:1;padding:6px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font);border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s}
+.tc-btn:hover,.tc-btn.p{border-color:var(--green2);color:var(--green2);background:rgba(46,160,67,.06)}
+.tc-btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mini-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-decoration:none;color:var(--text);display:flex;gap:12px;transition:all .2s;align-items:flex-start}
+.mini-card:hover{border-color:var(--green);text-decoration:none;transform:translateY(-1px)}
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.co-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:10px;transition:all .2s}
+.co-card:hover{border-color:var(--blue2);transform:translateY(-2px);text-decoration:none}
+.rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.rm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-decoration:none;color:var(--text);display:block;transition:all .2s;position:relative;overflow:hidden}
+.rm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.rm-card:hover{transform:translateY(-2px);text-decoration:none}
+.rm-g::before,.rm-g:hover{background:var(--green);border-color:var(--green)}
+.rm-b::before{background:var(--blue2)}.rm-b:hover{border-color:var(--blue2)}
+.rm-p::before{background:var(--purple)}.rm-p:hover{border-color:var(--purple)}
+.rm-o::before{background:var(--orange)}.rm-o:hover{border-color:var(--orange)}
+.rm-r::before{background:var(--red)}.rm-r:hover{border-color:var(--red)}
+.rm-icon{font-size:28px;margin-bottom:10px}.rm-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.rm-desc{font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.rm-steps{display:flex;flex-direction:column;gap:4px}
+.rm-step{font-size:11.5px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.rm-step::before{content:'rarr';color:var(--green2);font-weight:700;flex-shrink:0}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cert-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:flex;gap:12px;transition:all .2s}
+.cert-card:hover{border-color:var(--gold);transform:translateY(-1px);text-decoration:none}
+.iv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.iv-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.iv-card:hover{border-color:var(--purple);transform:translateY(-1px);text-decoration:none}
+.step-timeline{display:flex;flex-direction:column}
+.step-item{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+.step-item:last-child{border-bottom:none}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-name{font-size:15px;font-weight:700;margin-bottom:4px}.step-desc{font-size:13px;color:var(--text2);line-height:1.5}
+.cta-card{background:linear-gradient(135deg,rgba(46,160,67,.06),rgba(31,111,235,.06));border:1px solid rgba(46,160,67,.2);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px}
+@media(max-width:768px){.topic-grid,.mini-grid,.co-grid,.rm-grid,.cert-grid,.iv-grid{grid-template-columns:1fr}.cta-card{flex-direction:column}}
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" class="active">Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">AI Chat →</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobileMenu()">Home</a><a href="learn.html" onclick="closeMobileMenu()">DSA</a><a href="aptitude.html" onclick="closeMobileMenu()">Aptitude</a><a href="coding.html" onclick="closeMobileMenu()">Coding</a><a href="java.html" onclick="closeMobileMenu()">Java</a><a href="springboot.html" onclick="closeMobileMenu()">Spring Boot</a><a href="frontend.html" onclick="closeMobileMenu()">Frontend</a><a href="aws.html" onclick="closeMobileMenu()">AWS & Cloud</a><a href="systemdesign.html" onclick="closeMobileMenu()">System Design</a><a href="companies.html" class="active" onclick="closeMobileMenu()">Companies</a><a href="roadmaps.html" onclick="closeMobileMenu()">Roadmaps</a><a href="certifications.html" onclick="closeMobileMenu()">Certifications</a><a href="interview.html" onclick="closeMobileMenu()">Interview</a><a href="jobs.html" onclick="closeMobileMenu()">Jobs</a><a href="resume.html" onclick="closeMobileMenu()">Resume</a><a href="chatbot.html" onclick="closeMobileMenu()">AI Chat</a><a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">AI Chat →</a></div>
+
+<div class="page-hero"><div class="page-hero-inner">
+  <h1>&#127970; Company-Wise Preparation</h1>
+  <p>Targeted preparation for each company — syllabus, previous questions, rounds breakdown, and AI coaching.</p>
+  <div class="page-hero-meta"><span class="badge badge-green">20+ Companies</span><span class="badge badge-blue">Previous Qs</span><span class="badge badge-purple">Round-wise Prep</span></div>
+</div></div>
+<div class="page-wrap">
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Mass Hiring Companies &mdash; Fresher Friendly</div></div>
+  <div class="co-grid"><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#1a73e8;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">T</div>
+      <div><div style="font-size:14px;font-weight:700">TCS NQT</div><div style="font-size:11.5px;color:var(--text2)">Tata Consultancy Services</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-gray">Mass Hiring</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: Aptitude &middot; Coding &middot; Interview</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#0078d4;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">i</div>
+      <div><div style="font-size:14px;font-weight:700">Infosys InfyTQ</div><div style="font-size:11.5px;color:var(--text2)">Infosys Limited</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-blue">InfyTQ</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: InfyTQ Platform &middot; Technical &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#9b59b6;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">W</div>
+      <div><div style="font-size:14px;font-weight:700">Wipro NLTH</div><div style="font-size:11.5px;color:var(--text2)">Wipro Technologies</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-purple">Elite</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: AMCAT &middot; Tech &middot; Managerial &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#1a56db;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">C</div>
+      <div><div style="font-size:14px;font-weight:700">Cognizant GenC</div><div style="font-size:11.5px;color:var(--text2)">Cognizant Technology</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-blue">GenC Next</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: SVAR &middot; Tech &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#A100FF;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">A</div>
+      <div><div style="font-size:14px;font-weight:700">Accenture</div><div style="font-size:11.5px;color:var(--text2)">Accenture India</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-purple">ASE</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: Cognitive &middot; Coding &middot; Comm &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#003087;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">C</div>
+      <div><div style="font-size:14px;font-weight:700">Capgemini</div><div style="font-size:11.5px;color:var(--text2)">Capgemini India</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-orange">Analyst</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: Cocubes &middot; Tech &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#e53935;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">H</div>
+      <div><div style="font-size:14px;font-weight:700">HCL Technologies</div><div style="font-size:11.5px;color:var(--text2)">HCL Tech</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-gray">ILP</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: Written &middot; Tech &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#f57c00;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">T</div>
+      <div><div style="font-size:14px;font-weight:700">Tech Mahindra</div><div style="font-size:11.5px;color:var(--text2)">Tech Mahindra Ltd</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Fresher</span><span class="badge badge-gray">Mass</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: Written &middot; TR &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a></div>
+</div>
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Product &amp; Mid-Tier Companies</div></div>
+  <div class="co-grid"><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#00897b;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">Z</div>
+      <div><div style="font-size:14px;font-weight:700">Zoho</div><div style="font-size:11.5px;color:var(--text2)">Zoho Corporation</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-green">Product</span><span class="badge badge-green">Fresher</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: Written &middot; DS &middot; Coding &middot; Tech &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#1565c0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">D</div>
+      <div><div style="font-size:14px;font-weight:700">Deloitte</div><div style="font-size:11.5px;color:var(--text2)">Deloitte India</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-blue">Analyst</span><span class="badge badge-gray">Consulting</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: Aptitude &middot; Tech &middot; HR &middot; Group</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#1877f2;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">F</div>
+      <div><div style="font-size:14px;font-weight:700">Freshworks</div><div style="font-size:11.5px;color:var(--text2)">Freshworks Inc</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-blue">SDE</span><span class="badge badge-green">Product</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: DSA &middot; System Design &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#1a73e8;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">R</div>
+      <div><div style="font-size:14px;font-weight:700">Razorpay</div><div style="font-size:11.5px;color:var(--text2)">Razorpay India</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-blue">Fintech</span><span class="badge badge-orange">SDE</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: DSA &middot; Backend &middot; System Design</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#6c47ff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">P</div>
+      <div><div style="font-size:14px;font-weight:700">PhonePe</div><div style="font-size:11.5px;color:var(--text2)">PhonePe Pvt Ltd</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-blue">Fintech</span><span class="badge badge-purple">SDE</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: DSA &middot; Low Level Design &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a><a href="chatbot.html" class="co-card">
+      <div style="width:44px;height:44px;border-radius:10px;background:#43aa8b;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0">G</div>
+      <div><div style="font-size:14px;font-weight:700">Groww</div><div style="font-size:11.5px;color:var(--text2)">Groww India</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge badge-blue">Fintech</span><span class="badge badge-green">SDE</span></div>
+      <div style="font-size:11.5px;color:var(--text2)">Rounds: DSA &middot; System Design &middot; HR</div>
+      <a href="chatbot.html" class="btn btn-green btn-sm" style="width:100%;justify-content:center;margin-top:4px;text-decoration:none">Prepare Now &rarr;</a>
+    </a></div>
+</div>
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Previous Interview Questions</div></div>
+  <div class="mini-grid"><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">📋</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">TCS NQT Previous Papers</div><div style="font-size:11.5px;color:var(--text2)">Aptitude &middot; Coding &middot; Verbal &middot; 2020-2024 question bank</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">📋</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Infosys InfyTQ Questions</div><div style="font-size:11.5px;color:var(--text2)">Pseudocode &middot; Verbal &middot; Logical &middot; Python coding</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">📋</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Wipro NLTH Sample Papers</div><div style="font-size:11.5px;color:var(--text2)">Aptitude &middot; English &middot; Technical MCQs &middot; Coding</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">📋</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Cognizant GenC Papers</div><div style="font-size:11.5px;color:var(--text2)">Behavioral &middot; Coding &middot; Technical HR &middot; GenC Next</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">📋</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Zoho Written Test Papers</div><div style="font-size:11.5px;color:var(--text2)">DS &middot; Programming &middot; Analytical &middot; 5 rounds explained</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">📋</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Capgemini Cocubes Papers</div><div style="font-size:11.5px;color:var(--text2)">Aptitude &middot; Pseudocode &middot; Essay &middot; Technical questions</div></div></a></div>
+</div>
+<div class="section"><div class="cta-card"><div><div style="font-size:18px;font-weight:800;margin-bottom:6px">&#129302; Company-Specific AI Coaching</div><div style="font-size:13.5px;color:var(--text2)">Tell the AI which company you are targeting and get a personalised 2-week preparation plan.</div></div><a href="chatbot.html" class="btn btn-green btn-lg" style="flex-shrink:0">Chat with AI &rarr;</a></div></div>
+</div>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:18px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>All-in-one placement platform.</p></div>
+    <div class="footer-links"><h4>Modules</h4><ul><li><a href="java.html">Java</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="aws.html">AWS & Cloud</a></li><li><a href="frontend.html">Frontend</a></li></ul></div>
+    <div class="footer-links"><h4>Practice</h4><ul><li><a href="coding.html">Coding</a></li><li><a href="aptitude.html">Aptitude</a></li><li><a href="interview.html">Interview</a></li></ul></div>
+    <div class="footer-links"><h4>Career</h4><ul><li><a href="jobs.html">Jobs</a></li><li><a href="resume.html">Resume</a></li><li><a href="chatbot.html">AI Chat</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 CareerOS 🚀</span><span>Built for Indian engineers</span></div>
+</footer>
+<script src="nav.js"></script>
+</body>
+</html>

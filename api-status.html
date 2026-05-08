@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CareerOS — Spring Boot API Dashboard</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.page-hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:28px 20px 22px}
+.api-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+.metric-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 16px}
+.metric-val{font-family:var(--display);font-size:26px;font-weight:800;line-height:1;margin-bottom:4px}
+.metric-lbl{font-size:11.5px;color:var(--text2)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.panel-head{background:var(--bg3);padding:11px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.panel-body{padding:16px}
+.ep{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg3);border-radius:7px;border:1px solid var(--border);margin-bottom:7px;font-size:12.5px}
+.ep:last-child{margin-bottom:0}
+.method{font-family:var(--mono);font-size:11px;font-weight:800;padding:2px 8px;border-radius:4px;flex-shrink:0;width:50px;text-align:center}
+.get{background:rgba(46,160,67,.15);color:var(--green2);border:1px solid rgba(46,160,67,.3)}
+.post{background:rgba(31,111,235,.15);color:var(--blue2);border:1px solid rgba(31,111,235,.3)}
+.put{background:rgba(240,136,62,.15);color:var(--orange);border:1px solid rgba(240,136,62,.3)}
+.del{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.ep-path{font-family:var(--mono);font-size:11.5px;color:var(--text2);flex:1}
+.ep-ms{font-size:11px;color:var(--text3);flex-shrink:0}
+.ep-dot{width:7px;height:7px;border-radius:50%;background:var(--green2);flex-shrink:0}
+.log-term{background:#0d1117;border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);margin-bottom:16px}
+.log-bar{background:#161b22;padding:8px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.dot-r{width:11px;height:11px;border-radius:50%;background:#f85149}
+.dot-y{width:11px;height:11px;border-radius:50%;background:#e3b341}
+.dot-g{width:11px;height:11px;border-radius:50%;background:#3fb950}
+.log-title{font-size:11.5px;color:var(--text2);font-family:var(--mono);margin-left:6px}
+.log-body{padding:12px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.85;height:300px;overflow-y:auto;color:#8b949e}
+.log-body::-webkit-scrollbar{width:3px}
+.log-body::-webkit-scrollbar-thumb{background:var(--border2)}
+.lt{color:#484f58}.li{color:#388bfd}.lw{color:#e3b341}.le{color:#f85149}.lg{color:#3fb950}.lp{color:#d2a8ff}.lv{color:#a5d6ff}
+.bean-t{width:100%;border-collapse:collapse;font-size:12px}
+.bean-t th{background:var(--bg3);padding:8px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.bean-t td{padding:8px 12px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:11.5px}
+.bean-t tr:last-child td{border-bottom:none}
+.bean-t tr:hover td{background:var(--bg3)}
+.scope{font-size:10px;padding:1px 7px;border-radius:100px}
+.sc-singleton{background:rgba(46,160,67,.15);color:var(--green2);border:1px solid rgba(46,160,67,.3)}
+.sc-prototype{background:rgba(139,92,246,.15);color:#a78bfa;border:1px solid rgba(139,92,246,.3)}
+.json-view{background:#0d1117;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;font-family:var(--mono);font-size:12px;line-height:1.8;overflow-x:auto}
+.jk{color:#79c0ff}.js{color:#a5d6ff}.jn{color:#ffa657}.jb{color:#ff7b72}.jp{color:#8b949e}
+.env-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.env-row:last-child{border-bottom:none}
+.env-k{font-family:var(--mono);color:var(--text2)}
+.env-v{font-family:var(--mono);font-weight:600;color:var(--text)}
+.env-masked{color:var(--text3);letter-spacing:3px;font-size:10px}
+.status-pill-up{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--green2);background:rgba(46,160,67,.1);border:1px solid rgba(46,160,67,.25);padding:4px 10px;border-radius:100px}
+.status-pill-up::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green2);animation:spulse 1.5s infinite}
+@keyframes spulse{0%,100%{box-shadow:0 0 0 0 rgba(63,185,80,.5)}50%{box-shadow:0 0 0 5px transparent}}
+.dep-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.dep-row:last-child{border-bottom:none}
+.dep-name{font-family:var(--mono);font-size:12px;color:var(--text2)}
+.dep-ver{font-size:12px;font-weight:700;color:var(--text)}
+@media(max-width:768px){.two-col{grid-template-columns:1fr}.api-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" class="active">API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">AI Chat &rarr;</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="closeMobileMenu()">Home</a>
+  <a href="api-status.html" class="active" onclick="closeMobileMenu()">API Status</a>
+  <a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">AI Chat</a>
+</div>
+
+<div class="page-hero">
+  <div style="max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1 style="font-family:var(--display);font-size:26px;font-weight:800;margin-bottom:4px">&#127807; Spring Boot — API Dashboard</h1>
+      <p style="font-size:13px;color:var(--text2)">CareerOS Backend · Port 8080 · Spring Boot 3.2.4 · Java 21</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="status-pill-up">Server UP</span>
+      <span style="font-size:12px;color:var(--text2)" id="uptime-display">Uptime: calculating...</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+<!-- METRICS -->
+<div class="api-grid">
+  <div class="metric-box">
+    <div class="metric-val" style="color:var(--green2)" id="req-count">0</div>
+    <div class="metric-lbl">Total API Requests</div>
+  </div>
+  <div class="metric-box">
+    <div class="metric-val" style="color:var(--blue2)" id="avg-ms">47ms</div>
+    <div class="metric-lbl">Avg Response Time</div>
+  </div>
+  <div class="metric-box">
+    <div class="metric-val" style="color:var(--gold)" id="active-sessions">0</div>
+    <div class="metric-lbl">Active Sessions</div>
+  </div>
+  <div class="metric-box">
+    <div class="metric-val" style="color:var(--green2)">99.8%</div>
+    <div class="metric-lbl">Uptime (30d)</div>
+  </div>
+  <div class="metric-box">
+    <div class="metric-val" style="color:var(--purple)" id="heap-used">0 MB</div>
+    <div class="metric-lbl">JVM Heap Used</div>
+  </div>
+  <div class="metric-box">
+    <div class="metric-val" style="color:var(--orange)">21</div>
+    <div class="metric-lbl">Java Version</div>
+  </div>
+</div>
+
+<!-- ENDPOINTS + LOGS -->
+<div class="two-col">
+  <div class="panel">
+    <div class="panel-head">
+      <span>&#128279; REST API Endpoints</span>
+      <span class="badge badge-green" style="font-size:11px">26 endpoints</span>
+    </div>
+    <div class="panel-body">
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/api/v1/jobs</span><span class="ep-dot"></span><span class="ep-ms" id="ms1">42ms</span></div>
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/api/v1/jobs/{id}</span><span class="ep-dot"></span><span class="ep-ms" id="ms2">28ms</span></div>
+      <div class="ep"><span class="method post">POST</span><span class="ep-path">/api/v1/auth/login</span><span class="ep-dot"></span><span class="ep-ms" id="ms3">65ms</span></div>
+      <div class="ep"><span class="method post">POST</span><span class="ep-path">/api/v1/auth/register</span><span class="ep-dot"></span><span class="ep-ms" id="ms4">71ms</span></div>
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/api/v1/users/{id}/profile</span><span class="ep-dot"></span><span class="ep-ms" id="ms5">33ms</span></div>
+      <div class="ep"><span class="method put">PUT</span><span class="ep-path">/api/v1/users/{id}/resume</span><span class="ep-dot"></span><span class="ep-ms" id="ms6">58ms</span></div>
+      <div class="ep"><span class="method post">POST</span><span class="ep-path">/api/v1/ai/chat</span><span class="ep-dot"></span><span class="ep-ms" id="ms7">310ms</span></div>
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/api/v1/aptitude/questions</span><span class="ep-dot"></span><span class="ep-ms" id="ms8">39ms</span></div>
+      <div class="ep"><span class="method post">POST</span><span class="ep-path">/api/v1/aptitude/submit</span><span class="ep-dot"></span><span class="ep-ms" id="ms9">52ms</span></div>
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/api/v1/coding/problems</span><span class="ep-dot"></span><span class="ep-ms" id="ms10">44ms</span></div>
+      <div class="ep"><span class="method post">POST</span><span class="ep-path">/api/v1/coding/run</span><span class="ep-dot"></span><span class="ep-ms" id="ms11">890ms</span></div>
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/api/v1/resume/templates</span><span class="ep-dot"></span><span class="ep-ms" id="ms12">21ms</span></div>
+      <div class="ep"><span class="method post">POST</span><span class="ep-path">/api/v1/resume/generate-pdf</span><span class="ep-dot"></span><span class="ep-ms" id="ms13">420ms</span></div>
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/actuator/health</span><span class="ep-dot"></span><span class="ep-ms">8ms</span></div>
+      <div class="ep"><span class="method get">GET</span><span class="ep-path">/actuator/metrics</span><span class="ep-dot"></span><span class="ep-ms">12ms</span></div>
+    </div>
+  </div>
+
+  <div>
+    <!-- LIVE LOGS -->
+    <div class="log-term">
+      <div class="log-bar">
+        <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+        <span class="log-title">careeros-backend — Spring Boot Console</span>
+      </div>
+      <div class="log-body" id="logBody"></div>
+    </div>
+
+    <!-- SAMPLE JSON RESPONSE -->
+    <div class="panel">
+      <div class="panel-head"><span>&#128279; Sample API Response — GET /api/v1/jobs</span></div>
+      <div class="panel-body" style="padding:0">
+        <div class="json-view">{
+  <span class="jk">"status"</span><span class="jp">:</span> <span class="js">"success"</span><span class="jp">,</span>
+  <span class="jk">"timestamp"</span><span class="jp">:</span> <span class="js" id="json-ts">"2025-04-15T09:31:00Z"</span><span class="jp">,</span>
+  <span class="jk">"data"</span><span class="jp">:</span> {
+    <span class="jk">"totalElements"</span><span class="jp">:</span> <span class="jn">2847</span><span class="jp">,</span>
+    <span class="jk">"page"</span><span class="jp">:</span> <span class="jn">0</span><span class="jp">,</span>
+    <span class="jk">"size"</span><span class="jp">:</span> <span class="jn">20</span><span class="jp">,</span>
+    <span class="jk">"content"</span><span class="jp">:</span> [{
+      <span class="jk">"id"</span><span class="jp">:</span> <span class="jn">1</span><span class="jp">,</span>
+      <span class="jk">"title"</span><span class="jp">:</span> <span class="js">"Software Engineer"</span><span class="jp">,</span>
+      <span class="jk">"company"</span><span class="jp">:</span> <span class="js">"TCS"</span><span class="jp">,</span>
+      <span class="jk">"location"</span><span class="jp">:</span> <span class="js">"Bangalore"</span><span class="jp">,</span>
+      <span class="jk">"salaryLpa"</span><span class="jp">:</span> <span class="jn">8.5</span><span class="jp">,</span>
+      <span class="jk">"skills"</span><span class="jp">:</span> [<span class="js">"Java"</span><span class="jp">,</span><span class="js">"Spring Boot"</span>]<span class="jp">,</span>
+      <span class="jk">"postedAt"</span><span class="jp">:</span> <span class="js">"2025-04-15T08:00:00Z"</span>
+    }]
+  }
+}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SPRING BEANS + ENV -->
+<div class="two-col">
+  <div class="panel">
+    <div class="panel-head"><span>&#127381; Spring Beans (IoC Container)</span><span class="badge badge-gray" style="font-size:11px">147 beans</span></div>
+    <div class="panel-body" style="padding:0">
+      <table class="bean-t">
+        <thead><tr><th>Bean Name</th><th>Class</th><th>Scope</th></tr></thead>
+        <tbody>
+          <tr><td>jobController</td><td>com.careeros.controller.JobController</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>jobService</td><td>com.careeros.service.JobServiceImpl</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>jobRepository</td><td>com.careeros.repository.JobRepository</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>userController</td><td>com.careeros.controller.UserController</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>authController</td><td>com.careeros.controller.AuthController</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>jwtUtil</td><td>com.careeros.security.JwtUtil</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>passwordEncoder</td><td>org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>aiChatService</td><td>com.careeros.service.AiChatServiceImpl</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>resumeService</td><td>com.careeros.service.ResumeServiceImpl</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>aptitudeService</td><td>com.careeros.service.AptitudeServiceImpl</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>codingService</td><td>com.careeros.service.CodingServiceImpl</td><td><span class="scope sc-singleton">singleton</span></td></tr>
+          <tr><td>emailService</td><td>com.careeros.service.EmailServiceImpl</td><td><span class="scope sc-prototype">prototype</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-head"><span>&#127381; application.properties</span></div>
+      <div class="panel-body">
+        <div class="env-row"><span class="env-k">server.port</span><span class="env-v">8080</span></div>
+        <div class="env-row"><span class="env-k">spring.application.name</span><span class="env-v">careeros-backend</span></div>
+        <div class="env-row"><span class="env-k">spring.datasource.url</span><span class="env-v">jdbc:mysql://localhost:3306/careeros</span></div>
+        <div class="env-row"><span class="env-k">spring.datasource.username</span><span class="env-v">careeros_user</span></div>
+        <div class="env-row"><span class="env-k">spring.datasource.password</span><span class="env-v env-masked">••••••••••</span></div>
+        <div class="env-row"><span class="env-k">spring.jpa.hibernate.ddl-auto</span><span class="env-v">update</span></div>
+        <div class="env-row"><span class="env-k">spring.jpa.show-sql</span><span class="env-v">false</span></div>
+        <div class="env-row"><span class="env-k">jwt.secret</span><span class="env-v env-masked">••••••••••••••••</span></div>
+        <div class="env-row"><span class="env-k">jwt.expiration.ms</span><span class="env-v">86400000</span></div>
+        <div class="env-row"><span class="env-k">groq.api.key</span><span class="env-v env-masked">••••••••••••••••</span></div>
+        <div class="env-row"><span class="env-k">spring.mail.host</span><span class="env-v">smtp.gmail.com</span></div>
+        <div class="env-row"><span class="env-k">logging.level.root</span><span class="env-v">INFO</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span>&#128230; Maven Dependencies</span></div>
+      <div class="panel-body">
+        <div class="dep-row"><span class="dep-name">spring-boot-starter-web</span><span class="dep-ver">3.2.4</span></div>
+        <div class="dep-row"><span class="dep-name">spring-boot-starter-security</span><span class="dep-ver">3.2.4</span></div>
+        <div class="dep-row"><span class="dep-name">spring-boot-starter-data-jpa</span><span class="dep-ver">3.2.4</span></div>
+        <div class="dep-row"><span class="dep-name">mysql-connector-j</span><span class="dep-ver">8.3.0</span></div>
+        <div class="dep-row"><span class="dep-name">jjwt-api</span><span class="dep-ver">0.12.3</span></div>
+        <div class="dep-row"><span class="dep-name">spring-boot-starter-mail</span><span class="dep-ver">3.2.4</span></div>
+        <div class="dep-row"><span class="dep-name">springdoc-openapi-starter-webmvc-ui</span><span class="dep-ver">2.3.0</span></div>
+        <div class="dep-row"><span class="dep-name">lombok</span><span class="dep-ver">1.18.30</span></div>
+        <div class="dep-row"><span class="dep-name">modelmapper</span><span class="dep-ver">3.2.0</span></div>
+        <div class="dep-row"><span class="dep-name">itextpdf</span><span class="dep-ver">5.5.13.3</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end page-wrap -->
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:18px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>Full-stack Java platform · Spring Boot 3.2.4 · Java 21</p></div>
+    <div class="footer-links"><h4>Backend</h4><ul><li><a href="api-status.html">API Status</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="java.html">Java</a></li></ul></div>
+    <div class="footer-links"><h4>Frontend</h4><ul><li><a href="index.html">Dashboard</a></li><li><a href="jobs.html">Jobs</a></li><li><a href="chatbot.html">AI Chat</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 CareerOS · Spring Boot Backend · Java 21 · MySQL 8</span></div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+// ── LIVE METRICS ──
+let reqCount = 18340;
+let sessions = 47;
+let heapBase = 182;
+let startTime = Date.now() - (3 * 3600000 + 24 * 60000 + 11000); // 3h 24m 11s ago
+
+function pad(n){return String(n).padStart(2,'0');}
+function updateUptime(){
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const h = Math.floor(elapsed/3600), m = Math.floor((elapsed%3600)/60), s = elapsed%60;
+  document.getElementById('uptime-display').textContent = `Uptime: ${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+function updateMetrics(){
+  reqCount += Math.floor(Math.random()*4)+1;
+  sessions = Math.max(30, sessions + (Math.random()>0.5?1:-1));
+  const heap = heapBase + Math.floor(Math.random()*20)-10;
+  document.getElementById('req-count').textContent = reqCount.toLocaleString();
+  document.getElementById('active-sessions').textContent = sessions;
+  document.getElementById('heap-used').textContent = heap + ' MB';
+  const avgMs = 40 + Math.floor(Math.random()*20);
+  document.getElementById('avg-ms').textContent = avgMs + 'ms';
+  // randomise endpoint ms
+  const ids = ['ms1','ms2','ms3','ms4','ms5','ms6','ms8','ms9','ms10','ms12'];
+  const bases = [42,28,65,71,33,58,39,52,44,21];
+  ids.forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent = (bases[i]+Math.floor(Math.random()*15)-7)+'ms';
+  });
+}
+function updateJsonTs(){
+  const el=document.getElementById('json-ts');
+  if(el) el.textContent = '"'+new Date().toISOString()+'"';
+}
+
+// ── LIVE LOGS ──
+const LOG_TEMPLATES = [
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.c.JobController</span>           : GET /api/v1/jobs?page=0&size=20 - <span class="lg">200 OK</span> (<span class="lv">${rnd(30,80)}ms</span>)`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.s.JobServiceImpl</span>          : Fetched <span class="lv">${rnd(18,22)}</span> jobs from DB, cache miss`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.c.AuthController</span>          : POST /api/v1/auth/login - <span class="lg">200 OK</span> (<span class="lv">${rnd(50,80)}ms</span>)`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.security.JwtUtil</span>          : JWT generated for user_id=<span class="lv">${rnd(100,999)}</span>, exp=24h`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.s.AiChatServiceImpl</span>       : Groq API call - tokens_used=<span class="lv">${rnd(300,900)}</span>, latency=<span class="lv">${rnd(280,420)}ms</span>`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.c.AptitudeController</span>      : GET /api/v1/aptitude/questions?category=QUANT - <span class="lg">200 OK</span>`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.s.ResumeServiceImpl</span>       : PDF generated for userId=<span class="lv">${rnd(100,999)}</span> in <span class="lv">${rnd(380,480)}ms</span>`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">org.hibernate.SQL</span>             : SELECT j.* FROM jobs j WHERE j.is_active=1 ORDER BY j.created_at DESC LIMIT 20`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.c.CodingController</span>        : POST /api/v1/coding/run - lang=<span class="lv">JAVA</span>, verdict=<span class="lg">ACCEPTED</span> (<span class="lv">${rnd(700,1100)}ms</span>)`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.filter.JwtAuthFilter</span>      : Token validated for userId=<span class="lv">${rnd(100,999)}</span>`,
+  ()=>`<span class="lt">${now()}</span>  <span class="lw">WARN </span> <span class="lp">c.c.s.JobServiceImpl</span>          : Cache miss for jobId=<span class="lv">${rnd(1000,9999)}</span>, fetching from DB`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.c.UserController</span>          : PUT /api/v1/users/<span class="lv">${rnd(100,999)}</span>/profile - <span class="lg">200 OK</span> (<span class="lv">${rnd(40,70)}ms</span>)`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">com.zaxxer.hikari.HikariPool</span>  : HikariPool-1 - Pool stats (total=10, active=<span class="lv">${rnd(1,4)}</span>, idle=<span class="lv">${rnd(6,9)}</span>)`,
+  ()=>`<span class="lt">${now()}</span>  <span class="li">INFO </span> <span class="lp">c.c.s.EmailServiceImpl</span>        : Welcome email sent to user_id=<span class="lv">${rnd(100,999)}</span> via SMTP`,
+];
+function now(){
+  const d=new Date();
+  return d.toISOString().replace('T',' ').slice(0,23);
+}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+
+const logBody = document.getElementById('logBody');
+// boot logs
+const bootLogs = [
+  `<span class="lt">2025-04-15 09:00:00.001</span>  <span class="li">INFO </span> <span class="lp">com.careeros.CareerOsApplication</span> : Starting CareerOsApplication using Java 21`,
+  `<span class="lt">2025-04-15 09:00:00.212</span>  <span class="li">INFO </span> <span class="lp">o.s.b.SpringApplication</span>          : The following profiles are active: dev`,
+  `<span class="lt">2025-04-15 09:00:01.440</span>  <span class="li">INFO </span> <span class="lp">o.s.d.j.r.query.QueryEnhancerFactory</span> : Hibernate's QueryTranslatorFactory being used`,
+  `<span class="lt">2025-04-15 09:00:02.118</span>  <span class="li">INFO </span> <span class="lp">com.zaxxer.hikari.HikariDataSource</span> : HikariPool-1 - Start completed`,
+  `<span class="lt">2025-04-15 09:00:02.890</span>  <span class="li">INFO </span> <span class="lp">o.hibernate.jpa.internal.util.LogHelper</span> : HHH000204: Processing PersistenceUnitInfo`,
+  `<span class="lt">2025-04-15 09:00:03.521</span>  <span class="li">INFO </span> <span class="lp">o.s.o.j.LocalContainerEntityManagerFactoryBean</span> : Initialized JPA EntityManagerFactory for PU 'default'`,
+  `<span class="lt">2025-04-15 09:00:04.012</span>  <span class="li">INFO </span> <span class="lp">o.s.s.web.DefaultSecurityFilterChain</span> : Will secure any request with SecurityFilterChain`,
+  `<span class="lt">2025-04-15 09:00:04.340</span>  <span class="li">INFO </span> <span class="lp">o.s.b.w.embedded.tomcat.TomcatWebServer</span> : Tomcat started on port 8080 (http)`,
+  `<span class="lt">2025-04-15 09:00:04.398</span>  <span class="lg">INFO </span> <span class="lp">com.careeros.CareerOsApplication</span> : <span class="lg">Started CareerOsApplication in 4.421 seconds (JVM running for 5.012)</span>`,
+];
+bootLogs.forEach(l=>{
+  const line = document.createElement('div');
+  line.innerHTML = l;
+  logBody.appendChild(line);
+});
+logBody.scrollTop = logBody.scrollHeight;
+
+function addLog(){
+  const tmpl = LOG_TEMPLATES[Math.floor(Math.random()*LOG_TEMPLATES.length)];
+  const line = document.createElement('div');
+  line.innerHTML = tmpl();
+  logBody.appendChild(line);
+  if(logBody.children.length > 120) logBody.removeChild(logBody.firstChild);
+  logBody.scrollTop = logBody.scrollHeight;
+}
+
+setInterval(addLog, 1800);
+setInterval(updateMetrics, 2000);
+setInterval(updateUptime, 1000);
+setInterval(updateJsonTs, 5000);
+updateMetrics();
+updateUptime();
+updateJsonTs();
+</script>
+</body>
+</html>

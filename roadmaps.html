@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Career Roadmaps — CareerOS</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.page-hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:36px 20px 28px}
+.page-hero-inner{max-width:1280px;margin:0 auto}
+.page-hero h1{font-family:var(--display);font-size:clamp(24px,3.5vw,36px);font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.page-hero p{font-size:14px;color:var(--text2);max-width:600px;line-height:1.6}
+.page-hero-meta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.topic-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 6px 24px rgba(46,160,67,.1);text-decoration:none}
+.tc-head{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start}
+.tc-icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.tc-name{font-size:14.5px;font-weight:700;margin-bottom:3px}.tc-meta{font-size:11.5px;color:var(--text2)}
+.tc-prog{margin:0 18px 4px}.tc-prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px}
+.tc-foot{padding:10px 18px;background:var(--bg3);display:flex;gap:7px;border-top:1px solid var(--border)}
+.tc-btn{flex:1;padding:6px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font);border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s}
+.tc-btn:hover,.tc-btn.p{border-color:var(--green2);color:var(--green2);background:rgba(46,160,67,.06)}
+.tc-btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mini-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-decoration:none;color:var(--text);display:flex;gap:12px;transition:all .2s;align-items:flex-start}
+.mini-card:hover{border-color:var(--green);text-decoration:none;transform:translateY(-1px)}
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.co-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:10px;transition:all .2s}
+.co-card:hover{border-color:var(--blue2);transform:translateY(-2px);text-decoration:none}
+.rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.rm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-decoration:none;color:var(--text);display:block;transition:all .2s;position:relative;overflow:hidden}
+.rm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.rm-card:hover{transform:translateY(-2px);text-decoration:none}
+.rm-g::before,.rm-g:hover{background:var(--green);border-color:var(--green)}
+.rm-b::before{background:var(--blue2)}.rm-b:hover{border-color:var(--blue2)}
+.rm-p::before{background:var(--purple)}.rm-p:hover{border-color:var(--purple)}
+.rm-o::before{background:var(--orange)}.rm-o:hover{border-color:var(--orange)}
+.rm-r::before{background:var(--red)}.rm-r:hover{border-color:var(--red)}
+.rm-icon{font-size:28px;margin-bottom:10px}.rm-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.rm-desc{font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.rm-steps{display:flex;flex-direction:column;gap:4px}
+.rm-step{font-size:11.5px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.rm-step::before{content:'rarr';color:var(--green2);font-weight:700;flex-shrink:0}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cert-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:flex;gap:12px;transition:all .2s}
+.cert-card:hover{border-color:var(--gold);transform:translateY(-1px);text-decoration:none}
+.iv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.iv-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.iv-card:hover{border-color:var(--purple);transform:translateY(-1px);text-decoration:none}
+.step-timeline{display:flex;flex-direction:column}
+.step-item{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+.step-item:last-child{border-bottom:none}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-name{font-size:15px;font-weight:700;margin-bottom:4px}.step-desc{font-size:13px;color:var(--text2);line-height:1.5}
+.cta-card{background:linear-gradient(135deg,rgba(46,160,67,.06),rgba(31,111,235,.06));border:1px solid rgba(46,160,67,.2);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px}
+@media(max-width:768px){.topic-grid,.mini-grid,.co-grid,.rm-grid,.cert-grid,.iv-grid{grid-template-columns:1fr}.cta-card{flex-direction:column}}
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">AI Chat →</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobileMenu()">Home</a><a href="learn.html" onclick="closeMobileMenu()">DSA</a><a href="aptitude.html" onclick="closeMobileMenu()">Aptitude</a><a href="coding.html" onclick="closeMobileMenu()">Coding</a><a href="java.html" onclick="closeMobileMenu()">Java</a><a href="springboot.html" onclick="closeMobileMenu()">Spring Boot</a><a href="frontend.html" onclick="closeMobileMenu()">Frontend</a><a href="aws.html" onclick="closeMobileMenu()">AWS & Cloud</a><a href="systemdesign.html" onclick="closeMobileMenu()">System Design</a><a href="companies.html" onclick="closeMobileMenu()">Companies</a><a href="roadmaps.html" class="active" onclick="closeMobileMenu()">Roadmaps</a><a href="certifications.html" onclick="closeMobileMenu()">Certifications</a><a href="interview.html" onclick="closeMobileMenu()">Interview</a><a href="jobs.html" onclick="closeMobileMenu()">Jobs</a><a href="resume.html" onclick="closeMobileMenu()">Resume</a><a href="chatbot.html" onclick="closeMobileMenu()">AI Chat</a><a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">AI Chat →</a></div>
+
+<div class="page-hero"><div class="page-hero-inner">
+  <h1>&#128506;&#65039; Career Roadmaps</h1>
+  <p>Step-by-step learning paths for every tech career — from complete beginner to job-ready.</p>
+  <div class="page-hero-meta"><span class="badge badge-green">8 Career Tracks</span><span class="badge badge-blue">Beginner &rarr; Expert</span><span class="badge badge-purple">AI Personalized</span></div>
+</div></div>
+<div class="page-wrap">
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Choose Your Career Path</div></div>
+  <div class="rm-grid"><a href="chatbot.html" class="rm-card rm-g"><div class="rm-icon">&#127760;</div><div class="rm-name">Full-Stack Developer</div><div class="rm-desc">React or Angular + Spring Boot or Node.js — most in-demand</div><div class="rm-steps"><div class="rm-step">HTML / CSS / JS Basics</div><div class="rm-step">React.js or Angular</div><div class="rm-step">Node.js / Spring Boot</div><div class="rm-step">MySQL / MongoDB</div><div class="rm-step">Docker &amp; Cloud Deploy</div></div></a><a href="chatbot.html" class="rm-card rm-b"><div class="rm-icon">&#128202;</div><div class="rm-name">Data Scientist / ML Engineer</div><div class="rm-desc">Python into Machine Learning and Deep Learning</div><div class="rm-steps"><div class="rm-step">Python + NumPy / Pandas</div><div class="rm-step">Statistics &amp; EDA</div><div class="rm-step">Scikit-learn · XGBoost</div><div class="rm-step">Deep Learning: TF/PyTorch</div><div class="rm-step">MLOps &amp; Deployment</div></div></a><a href="chatbot.html" class="rm-card rm-o"><div class="rm-icon">&#9729;&#65039;</div><div class="rm-name">Cloud / DevOps Engineer</div><div class="rm-desc">AWS, Docker, Kubernetes, and CI/CD automation</div><div class="rm-steps"><div class="rm-step">Linux &amp; Shell Scripting</div><div class="rm-step">Docker &amp; Kubernetes</div><div class="rm-step">AWS / Azure / GCP</div><div class="rm-step">Terraform &amp; IaC</div><div class="rm-step">GitHub Actions CI/CD</div></div></a><a href="chatbot.html" class="rm-card rm-p"><div class="rm-icon">&#128241;</div><div class="rm-name">Android Developer</div><div class="rm-desc">Native Android apps with Kotlin and Jetpack Compose</div><div class="rm-steps"><div class="rm-step">Kotlin Basics</div><div class="rm-step">Android SDK &amp; Layouts</div><div class="rm-step">Jetpack Compose</div><div class="rm-step">MVVM + Retrofit + Room</div><div class="rm-step">Play Store Deployment</div></div></a><a href="chatbot.html" class="rm-card rm-r"><div class="rm-icon">&#128274;</div><div class="rm-name">Cybersecurity Analyst</div><div class="rm-desc">Network security, ethical hacking, threat detection</div><div class="rm-steps"><div class="rm-step">Networking Fundamentals</div><div class="rm-step">Linux &amp; Bash</div><div class="rm-step">OWASP &amp; Web Security</div><div class="rm-step">Pen Testing Tools</div><div class="rm-step">CEH / CompTIA Security+</div></div></a><a href="chatbot.html" class="rm-card rm-b"><div class="rm-icon">&#129302;</div><div class="rm-name">AI / LLM Engineer</div><div class="rm-desc">LLMs, RAG, fine-tuning, and production AI apps</div><div class="rm-steps"><div class="rm-step">Python + Math (Lin Alg)</div><div class="rm-step">Scikit-learn · HuggingFace</div><div class="rm-step">LLMs · RAG · Prompt Eng</div><div class="rm-step">FastAPI · LangChain</div><div class="rm-step">AWS SageMaker / HF</div></div></a><a href="chatbot.html" class="rm-card rm-g"><div class="rm-icon">&#128452;&#65039;</div><div class="rm-name">Backend / Java Developer</div><div class="rm-desc">Java Spring Boot path to backend engineering</div><div class="rm-steps"><div class="rm-step">Core Java + OOPs</div><div class="rm-step">Spring Boot REST APIs</div><div class="rm-step">Hibernate + MySQL</div><div class="rm-step">Microservices + Docker</div><div class="rm-step">System Design basics</div></div></a><a href="chatbot.html" class="rm-card rm-o"><div class="rm-icon">&#128200;</div><div class="rm-name">Data Analyst</div><div class="rm-desc">Excel, SQL, Python, Power BI for analytics roles</div><div class="rm-steps"><div class="rm-step">Excel &amp; Advanced Formulas</div><div class="rm-step">SQL Joins &amp; Window fns</div><div class="rm-step">Python: Pandas + Seaborn</div><div class="rm-step">Power BI / Tableau</div><div class="rm-step">Statistics &amp; A/B Testing</div></div></a></div>
+</div>
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Placement Roadmaps by Timeline</div></div>
+  <div class="mini-grid"><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128197;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">30-Day Placement Sprint</div><div style="font-size:11.5px;color:var(--text2)">Focused crash plan: Aptitude + Coding + HR</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128197;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">60-Day TCS NQT Plan</div><div style="font-size:11.5px;color:var(--text2)">Aptitude, Coding (Java), Verbal, Mock Tests</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128197;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">90-Day Full-Stack Roadmap</div><div style="font-size:11.5px;color:var(--text2)">HTML &rarr; JS &rarr; React &rarr; Node.js &rarr; MySQL &rarr; Deploy</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128197;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">6-Month SDE Roadmap</div><div style="font-size:11.5px;color:var(--text2)">DSA + CS Fundamentals + System Design + Projects</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128197;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">AWS Cert in 30 Days</div><div style="font-size:11.5px;color:var(--text2)">CLF-C02 study plan with daily topics &amp; practice questions</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128197;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Spring Boot in 45 Days</div><div style="font-size:11.5px;color:var(--text2)">Core Java &rarr; Spring &rarr; REST API &rarr; Security &rarr; Deploy</div></div></a></div>
+</div>
+<div class="section"><div class="cta-card"><div><div style="font-size:18px;font-weight:800;margin-bottom:6px">&#129302; Get a Personalized Roadmap</div><div style="font-size:13.5px;color:var(--text2)">Tell the AI your current skills, target company, and time available &mdash; get a custom day-by-day plan.</div></div><a href="chatbot.html" class="btn btn-green btn-lg" style="flex-shrink:0">Chat with AI &rarr;</a></div></div>
+</div>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:18px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>All-in-one placement platform.</p></div>
+    <div class="footer-links"><h4>Modules</h4><ul><li><a href="java.html">Java</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="aws.html">AWS & Cloud</a></li><li><a href="frontend.html">Frontend</a></li></ul></div>
+    <div class="footer-links"><h4>Practice</h4><ul><li><a href="coding.html">Coding</a></li><li><a href="aptitude.html">Aptitude</a></li><li><a href="interview.html">Interview</a></li></ul></div>
+    <div class="footer-links"><h4>Career</h4><ul><li><a href="jobs.html">Jobs</a></li><li><a href="resume.html">Resume</a></li><li><a href="chatbot.html">AI Chat</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 CareerOS 🚀</span><span>Built for Indian engineers</span></div>
+</footer>
+<script src="nav.js"></script>
+</body>
+</html>

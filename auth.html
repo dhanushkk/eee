@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CareerOS – Sign In</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+.auth-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;width:100%;max-width:440px}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo .logo-text{font-family:var(--display);font-size:22px;font-weight:800}
+.auth-logo .logo-text span{color:var(--green2)}
+.auth-logo p{font-size:13px;color:var(--text2);margin-top:6px}
+.tabs{justify-content:center;border:none;margin-bottom:24px;background:var(--bg3);border-radius:8px;padding:4px;gap:4px}
+.tab{flex:1;text-align:center;border-radius:6px;padding:8px 16px}
+.tab.active{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.panel{display:none}.panel.active{display:block}
+.form-group{margin-bottom:16px}
+.input-wrap{position:relative}
+.input-wrap .input{padding-right:44px}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;padding:4px}
+.strength-bar{display:flex;gap:4px;margin-top:6px}
+.seg{flex:1;height:3px;border-radius:2px;background:var(--bg3)}
+.seg.weak{background:var(--red)}.seg.mid{background:var(--gold)}.seg.strong{background:var(--green2)}
+.strength-text{font-size:11px;margin-top:4px;color:var(--text2)}
+.match-hint{font-size:11px;margin-top:4px}
+.match-ok{color:var(--green2)}.match-no{color:var(--red)}
+.divider-or{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text3);font-size:12px}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.btn-github{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:10px;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .15s}
+.btn-github:hover{border-color:var(--text2);background:var(--card2)}
+.btn-primary{width:100%;padding:11px;background:var(--green);border:none;color:#fff;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);transition:background .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:hover{background:var(--green2)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.forgot-link{background:none;border:none;color:var(--blue2);font-size:13px;cursor:pointer;font-family:var(--font);padding:0}
+.forgot-link:hover{text-decoration:underline}
+.alert{margin-bottom:16px;display:none}
+.alert.show{display:flex}
+.spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.forgot-section{display:none}
+.step-dots{display:flex;gap:8px;justify-content:center;margin-bottom:24px}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:all .2s}
+.step-dot.active{background:var(--green2);width:24px;border-radius:4px}
+.step-dot.done{background:var(--green)}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#fff;padding:12px 24px;border-radius:100px;font-size:14px;font-weight:600;z-index:9999;transition:transform .3s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<nav style="background:var(--bg2);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;padding:0 20px">
+  <a href="index.html" class="nav-logo" style="text-decoration:none">
+    <div class="logo-icon">C</div>
+    <span class="logo-text" style="font-family:var(--display);font-size:17px;font-weight:800">Career<span style="color:var(--green2)">OS</span></span>
+  </a>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-text">Career<span>OS</span></div>
+      <p>Your all-in-one placement platform</p>
+    </div>
+
+    <div id="alertBox" class="alert alert-error"><span id="alertMsg"></span></div>
+
+    <div id="mainSection">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginPanel" class="panel active">
+        <div class="form-group">
+          <label class="label">Full Name</label>
+          <input id="loginName" class="input" type="text" placeholder="Enter your name" autocomplete="name"/>
+        </div>
+        <div class="form-group">
+          <label class="label">Password</label>
+          <div class="input-wrap">
+            <input id="loginPw" class="input" type="password" placeholder="Enter password" autocomplete="current-password"/>
+            <button class="pw-toggle" onclick="togglePw('loginPw',this)">👁</button>
+          </div>
+        </div>
+        <div style="text-align:right;margin:-8px 0 16px">
+          <button class="forgot-link" onclick="showForgot()">Forgot password?</button>
+        </div>
+        <button id="loginBtn" class="btn-primary" onclick="handleLogin()">
+          <span class="spinner" id="loginSpinner"></span>Sign In
+        </button>
+        <div class="divider-or">or</div>
+        <button class="btn-github" onclick="handleGithub()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+          Continue with GitHub
+        </button>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerPanel" class="panel">
+        <div class="form-group">
+          <label class="label">Full Name</label>
+          <input id="regName" class="input" type="text" placeholder="Enter your full name"/>
+        </div>
+        <div class="form-group">
+          <label class="label">Password</label>
+          <div class="input-wrap">
+            <input id="regPw" class="input" type="password" placeholder="Create password" oninput="checkStrength(this.value)"/>
+            <button class="pw-toggle" onclick="togglePw('regPw',this)">👁</button>
+          </div>
+          <div class="strength-bar"><div class="seg" id="seg1"></div><div class="seg" id="seg2"></div><div class="seg" id="seg3"></div><div class="seg" id="seg4"></div></div>
+          <div class="strength-text" id="strengthText"></div>
+        </div>
+        <div class="form-group">
+          <label class="label">Confirm Password</label>
+          <div class="input-wrap">
+            <input id="regConfirm" class="input" type="password" placeholder="Confirm password" oninput="checkMatch()"/>
+            <button class="pw-toggle" onclick="togglePw('regConfirm',this)">👁</button>
+          </div>
+          <div class="match-hint" id="matchHint"></div>
+        </div>
+        <button id="regBtn" class="btn-primary" onclick="handleRegister()">
+          <span class="spinner" id="regSpinner"></span>Create Account
+        </button>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD -->
+    <div id="forgotSection" class="forgot-section">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:17px;font-weight:700" id="forgotTitle">Reset Password 🔑</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px" id="forgotSub">Enter your name to verify account</div>
+      </div>
+      <div class="step-dots">
+        <div class="step-dot active" id="fd1"></div>
+        <div class="step-dot" id="fd2"></div>
+      </div>
+      <div id="fStep1">
+        <div class="form-group"><label class="label">Full Name</label><input id="forgotName" class="input" type="text" placeholder="Enter your registered name"/></div>
+        <button class="btn-primary" onclick="forgotNext()">Continue →</button>
+      </div>
+      <div id="fStep2" style="display:none">
+        <div class="form-group">
+          <label class="label">New Password</label>
+          <div class="input-wrap"><input id="newPw" class="input" type="password" placeholder="New password" oninput="checkResetStrength(this.value)"/><button class="pw-toggle" onclick="togglePw('newPw',this)">👁</button></div>
+          <div class="strength-bar"><div class="seg" id="rseg1"></div><div class="seg" id="rseg2"></div><div class="seg" id="rseg3"></div><div class="seg" id="rseg4"></div></div>
+          <div class="strength-text" id="rstrengthText"></div>
+        </div>
+        <div class="form-group">
+          <label class="label">Confirm Password</label>
+          <div class="input-wrap"><input id="newPwConfirm" class="input" type="password" placeholder="Confirm" oninput="checkResetMatch()"/></div>
+          <div class="match-hint" id="resetMatchHint"></div>
+        </div>
+        <button class="btn-primary" id="resetBtn" onclick="handleReset()"><span class="spinner" id="resetSpinner"></span>Reset Password</button>
+      </div>
+      <div style="text-align:center;margin-top:16px"><button class="forgot-link" onclick="showMain()">← Back to Sign In</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const USERS_KEY='careeros_users',SESSION_KEY='careeros_session';
+const getUsers=()=>{try{return JSON.parse(localStorage.getItem(USERS_KEY)||'{}')}catch{return{}}};
+const saveUsers=u=>localStorage.setItem(USERS_KEY,JSON.stringify(u));
+const getSession=()=>{try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}};
+const saveSession=s=>localStorage.setItem(SESSION_KEY,JSON.stringify(s));
+(function(){const s=getSession();if(s&&s.name)window.location.replace('index.html');})();
+let alertTimer=null;
+function showAlert(msg,type='error',dur=5000){
+  clearTimeout(alertTimer);
+  const box=document.getElementById('alertBox');
+  box.className='alert show alert-'+type;
+  document.getElementById('alertMsg').textContent=msg;
+  if(dur>0)alertTimer=setTimeout(()=>box.classList.remove('show'),dur);
+}
+function hideAlert(){document.getElementById('alertBox').classList.remove('show');}
+let toastTimer=null;
+function showToast(msg){
+  clearTimeout(toastTimer);
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',tab==='login'?i===0:i===1));
+  document.getElementById('loginPanel').classList.toggle('active',tab==='login');
+  document.getElementById('registerPanel').classList.toggle('active',tab==='register');
+  hideAlert();
+}
+function showForgot(){document.getElementById('mainSection').style.display='none';document.getElementById('forgotSection').style.display='block';setForgotStep(1);}
+function showMain(){document.getElementById('mainSection').style.display='block';document.getElementById('forgotSection').style.display='none';hideAlert();}
+function setForgotStep(n){
+  document.getElementById('fStep1').style.display=n===1?'block':'none';
+  document.getElementById('fStep2').style.display=n===2?'block':'none';
+  ['fd1','fd2'].forEach((id,i)=>{const el=document.getElementById(id);el.className='step-dot'+(i+1===n?' active':i+1<n?' done':'');});
+}
+function togglePw(id,btn){const el=document.getElementById(id);const s=el.type==='password';el.type=s?'text':'password';btn.textContent=s?'🙈':'👁';}
+function calcStrength(pw){let s=0;if(pw.length>=6)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;return s;}
+function applyStrength(pw,segs,textEl){
+  const s=calcStrength(pw);
+  segs.forEach((id,i)=>{const el=document.getElementById(id);el.className='seg';if(i<s)el.classList.add(s<=1?'weak':s<=2?'mid':'strong');});
+  const txt=document.getElementById(textEl);
+  txt.textContent=s===0?'':['','Weak','Fair','Good','Strong'][s];
+  txt.style.color=s===0?'':['','var(--red)','var(--gold)','var(--green2)','var(--blue2)'][s];
+}
+function checkStrength(pw){applyStrength(pw,['seg1','seg2','seg3','seg4'],'strengthText');}
+function checkResetStrength(pw){applyStrength(pw,['rseg1','rseg2','rseg3','rseg4'],'rstrengthText');}
+function checkMatch(){const pw=document.getElementById('regPw').value,cf=document.getElementById('regConfirm').value,el=document.getElementById('matchHint');if(!cf){el.textContent='';return;}if(pw===cf){el.textContent='✓ Match';el.className='match-hint match-ok';}else{el.textContent='✗ No match';el.className='match-hint match-no';}}
+function checkResetMatch(){const pw=document.getElementById('newPw').value,cf=document.getElementById('newPwConfirm').value,el=document.getElementById('resetMatchHint');if(!cf){el.textContent='';return;}el.textContent=pw===cf?'✓ Match':'✗ No match';el.className='match-hint '+(pw===cf?'match-ok':'match-no');}
+function shake(id){const el=document.getElementById(id);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function setLoading(sid,bid,on){document.getElementById(sid).style.display=on?'inline-block':'none';document.getElementById(bid).disabled=on;}
+function normalizeName(n){return n.trim().toLowerCase().replace(/\s+/g,' ');}
+function handleLogin(){
+  const name=document.getElementById('loginName').value.trim(),pw=document.getElementById('loginPw').value;
+  if(!name){shake('loginName');showAlert('Please enter your name.');return;}
+  if(!pw){shake('loginPw');showAlert('Please enter your password.');return;}
+  const users=getUsers(),key=normalizeName(name);
+  if(!users[key]){shake('loginName');showAlert('No account found. Please register.');return;}
+  if(users[key].password!==btoa(pw)){shake('loginPw');showAlert('Incorrect password.');return;}
+  setLoading('loginSpinner','loginBtn',true);
+  setTimeout(()=>{
+    saveSession({name:users[key].name,loggedAt:Date.now()});
+    showToast('Welcome back, '+users[key].name.split(' ')[0]+'! 🎉');
+    setLoading('loginSpinner','loginBtn',false);
+    setTimeout(()=>{const dest=sessionStorage.getItem('careeros_redirect')||'index.html';sessionStorage.removeItem('careeros_redirect');window.location.replace(dest);},900);
+  },700);
+}
+function handleRegister(){
+  const name=document.getElementById('regName').value.trim(),pw=document.getElementById('regPw').value,cf=document.getElementById('regConfirm').value;
+  if(!name){shake('regName');showAlert('Please enter your full name.');return;}
+  if(pw.length<6){shake('regPw');showAlert('Password must be at least 6 characters.');return;}
+  if(pw!==cf){shake('regConfirm');showAlert('Passwords do not match.');return;}
+  const users=getUsers(),key=normalizeName(name);
+  if(users[key]){showAlert('Account already exists. Please sign in.');switchTab('login');return;}
+  setLoading('regSpinner','regBtn',true);
+  setTimeout(()=>{
+    users[key]={name,password:btoa(pw),registeredAt:Date.now()};
+    saveUsers(users);saveSession({name,loggedAt:Date.now()});
+    showToast('Account created! Welcome to CareerOS 🚀');
+    setLoading('regSpinner','regBtn',false);
+    setTimeout(()=>window.location.replace('index.html'),900);
+  },700);
+}
+let resetTargetKey=null;
+function forgotNext(){
+  const name=document.getElementById('forgotName').value.trim();
+  if(!name){shake('forgotName');showAlert('Please enter your name.');return;}
+  const users=getUsers(),key=normalizeName(name);
+  if(!users[key]){shake('forgotName');showAlert('No account found with that name.');return;}
+  resetTargetKey=key;setForgotStep(2);hideAlert();
+}
+function handleReset(){
+  const pw=document.getElementById('newPw').value,cf=document.getElementById('newPwConfirm').value;
+  if(pw.length<6){shake('newPw');showAlert('Password must be at least 6 characters.');return;}
+  if(pw!==cf){shake('newPwConfirm');showAlert('Passwords do not match.');return;}
+  setLoading('resetSpinner','resetBtn',true);
+  setTimeout(()=>{
+    const users=getUsers();users[resetTargetKey].password=btoa(pw);saveUsers(users);
+    showToast('Password reset! ✅');setLoading('resetSpinner','resetBtn',false);
+    setTimeout(()=>{showMain();switchTab('login');},1000);
+  },700);
+}
+function handleGithub(){
+  showAlert('Demo Mode: Simulating GitHub login...','info',3000);
+  setTimeout(()=>{
+    const demoUser={name:'GitHub User',provider:'github',loggedAt:Date.now()};
+    saveSession(demoUser);
+    const users=getUsers(),key=normalizeName('github user');
+    if(!users[key])users[key]={name:'GitHub User',password:null,provider:'github',registeredAt:Date.now()};
+    saveUsers(users);showToast('Connected via GitHub! 🐙');
+    setTimeout(()=>window.location.replace('index.html'),900);
+  },1500);
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  const fs=document.getElementById('forgotSection');
+  if(fs.style.display!=='none'){document.getElementById('fStep2').style.display==='none'?forgotNext():handleReset();return;}
+  document.getElementById('loginPanel').classList.contains('active')?handleLogin():handleRegister();
+});
+</script>
+
+<!-- JWT TOKEN PANEL - shown after login -->
+<div id="jwt-panel" style="display:none;position:fixed;bottom:20px;right:20px;z-index:9999;width:420px;max-width:calc(100vw - 32px)">
+  <div style="background:#0d1117;border:1px solid var(--border2);border-radius:12px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.6)">
+    <div style="background:#161b22;padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:var(--mono);font-size:11.5px;color:#3fb950;font-weight:700">&#127807; Spring Boot &mdash; JWT Generated</span>
+      <button onclick="document.getElementById('jwt-panel').style.display='none'" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1">&#215;</button>
+    </div>
+    <div style="padding:14px;font-family:var(--mono);font-size:11px;line-height:1.8">
+      <div style="color:#8b949e;margin-bottom:8px">POST /api/v1/auth/login &rarr; <span style="color:#3fb950">200 OK</span> &nbsp;|&nbsp; <span id="jwt-ms" style="color:#388bfd">68ms</span></div>
+      <div style="background:#0a0c10;border:1px solid var(--border);border-radius:6px;padding:10px;margin-bottom:10px;word-break:break-all">
+        <div style="color:#484f58;font-size:10px;margin-bottom:4px">Response Body:</div>
+        <div style="color:#8b949e">{</div>
+        <div style="padding-left:12px"><span style="color:#79c0ff">"token"</span>: <span style="color:#a5d6ff" id="jwt-token-val">"eyJhbGci..."</span><span style="color:#8b949e">,</span></div>
+        <div style="padding-left:12px"><span style="color:#79c0ff">"type"</span>: <span style="color:#a5d6ff">"Bearer"</span><span style="color:#8b949e">,</span></div>
+        <div style="padding-left:12px"><span style="color:#79c0ff">"expiresIn"</span>: <span style="color:#ffa657">86400</span></div>
+        <div style="color:#8b949e">}</div>
+      </div>
+      <div style="color:#484f58;font-size:10px">Token stored in Authorization header for subsequent API calls.</div>
+    </div>
+  </div>
+</div>
+<script>
+// Show JWT panel after successful login
+const _origSaveSession = window.careerOsLogout ? true : false;
+document.addEventListener('DOMContentLoaded', function() {
+  const origHandleLogin = window.handleLogin;
+  // Monkey-patch showToast to show JWT panel
+  const origShowToast = window.showToast;
+  if(origShowToast) {
+    window.showToast = function(msg) {
+      origShowToast(msg);
+      if(msg.includes('Welcome') || msg.includes('Account created')) {
+        setTimeout(showJwtPanel, 900);
+      }
+    };
+  }
+});
+function showJwtPanel() {
+  const ms = 55 + Math.floor(Math.random()*30);
+  document.getElementById('jwt-ms').textContent = ms + 'ms';
+  // Generate fake JWT
+  const header = btoa(JSON.stringify({alg:"HS256",typ:"JWT"})).replace(/=/g,'');
+  const payload = btoa(JSON.stringify({sub:"user_"+(100+Math.floor(Math.random()*900)),iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+86400,role:"USER"})).replace(/=/g,'');
+  const sig = btoa(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/=/g,'').slice(0,43);
+  document.getElementById('jwt-token-val').textContent = '"' + header+'.'+payload+'.'+sig + '"';
+  document.getElementById('jwt-panel').style.display = 'block';
+}
+</script>
+
+</body>
+</html>

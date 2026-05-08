@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CareerOS – Learn. Build. Get Hired.</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:60px 20px 52px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(46,160,67,.07) 0%,transparent 65%);pointer-events:none}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;background:rgba(46,160,67,.1);border:1px solid rgba(46,160,67,.25);color:var(--green2);padding:5px 14px;border-radius:100px;font-size:12.5px;font-weight:600;margin-bottom:22px}
+.hero h1{font-family:var(--display);font-size:clamp(34px,5.5vw,64px);font-weight:800;line-height:1.12;margin-bottom:16px;letter-spacing:-1.5px}
+.hero h1 .hi{color:var(--green2)}
+.hero-sub{font-size:17px;color:var(--text2);max-width:580px;margin:0 auto 32px;line-height:1.65}
+.hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stats-strip{background:var(--bg2);border-bottom:1px solid var(--border)}
+.stats-inner{max-width:1280px;margin:0 auto;display:flex;overflow-x:auto}
+.stat-item{display:flex;align-items:center;gap:12px;padding:18px 28px;border-right:1px solid var(--border);flex-shrink:0}
+.stat-item:last-child{border-right:none}
+.stat-val{font-family:var(--display);font-size:22px;font-weight:800;line-height:1}
+.stat-lbl{font-size:11.5px;color:var(--text2);margin-top:2px}
+/* Module Cards */
+.modules-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.module-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:22px 20px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:10px;transition:all .2s;position:relative;overflow:hidden}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;opacity:0;transition:opacity .2s}
+.module-card:hover{transform:translateY(-3px);text-decoration:none}
+.module-card:hover::before{opacity:1}
+.mc-g:hover{border-color:var(--green);box-shadow:0 8px 28px rgba(46,160,67,.12)}.mc-g::before{background:var(--green)}
+.mc-b:hover{border-color:var(--blue2);box-shadow:0 8px 28px rgba(56,139,253,.12)}.mc-b::before{background:var(--blue2)}
+.mc-p:hover{border-color:var(--purple);box-shadow:0 8px 28px rgba(139,92,246,.12)}.mc-p::before{background:var(--purple)}
+.mc-o:hover{border-color:var(--orange);box-shadow:0 8px 28px rgba(240,136,62,.12)}.mc-o::before{background:var(--orange)}
+.mc-r:hover{border-color:var(--red);box-shadow:0 8px 28px rgba(248,81,73,.12)}.mc-r::before{background:var(--red)}
+.mc-gold:hover{border-color:var(--gold);box-shadow:0 8px 28px rgba(227,179,65,.12)}.mc-gold::before{background:var(--gold)}
+.mc-icon{font-size:30px;line-height:1}
+.mc-name{font-size:15px;font-weight:800;line-height:1.3}
+.mc-desc{font-size:12px;color:var(--text2);line-height:1.5;flex:1}
+.mc-topics{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.mc-tag{font-size:10.5px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:2px 7px;border-radius:100px}
+.mc-arrow{font-size:12px;color:var(--text3);margin-top:4px;display:flex;align-items:center;gap:4px;font-weight:600}
+/* Jobs */
+.jobs-hdr{background:var(--card2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.jobs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.job-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:all .2s}
+.job-card:hover{border-color:var(--green);box-shadow:0 4px 20px rgba(46,160,67,.1)}
+.jc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.jc-title{font-size:15px;font-weight:700}
+.jc-new{font-size:10px;font-weight:700;background:rgba(46,160,67,.15);color:var(--green2);padding:2px 8px;border-radius:100px;border:1px solid rgba(46,160,67,.3);flex-shrink:0}
+.jc-company{font-size:13px;color:var(--text2);margin-bottom:10px}
+.jc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.jc-foot{display:flex;justify-content:space-between;align-items:center}
+.jc-time{font-size:11.5px;color:var(--text3)}
+.jc-match{font-size:12px;font-weight:700;color:var(--gold)}
+.btn-train{background:var(--blue);color:#fff;border:none;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);transition:background .15s}
+.btn-train:hover{background:var(--blue2)}
+.announce-bar{background:rgba(46,160,67,.06);border-bottom:1px solid rgba(46,160,67,.15);padding:8px 20px;display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+.announce-bar a{color:var(--green2);font-weight:600}
+.resume-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
+.res-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.res-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.res-card.primary-selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.res-thumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:32px;background:var(--bg3)}
+.res-info{padding:10px 12px}
+.res-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.res-style{font-size:11px;color:var(--text2)}
+.res-actions{display:flex;gap:6px;padding:0 12px 10px}
+.res-btn{flex:1;padding:5px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font);transition:all .15s}
+.res-btn:hover{border-color:var(--blue2);color:var(--blue2)}
+.res-btn.gold-btn{background:rgba(227,179,65,.1);border-color:rgba(227,179,65,.4);color:var(--gold)}
+.primary-badge{position:absolute;top:7px;right:7px;background:var(--gold);color:#000;font-size:9px;font-weight:800;padding:2px 6px;border-radius:100px}
+.cta-banner{background:linear-gradient(135deg,rgba(46,160,67,.06),rgba(31,111,235,.06));border:1px solid rgba(46,160,67,.2);border-radius:var(--radius-lg);padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:768px){.hero{padding:36px 16px 32px}.modules-grid{grid-template-columns:repeat(2,1fr)}.jobs-grid{grid-template-columns:1fr}.resume-grid{grid-template-columns:repeat(2,1fr)}.cta-banner{flex-direction:column}}
+@media(max-width:420px){.modules-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- BACKEND STATUS BAR -->
+<div style="background:#0d1117;border-bottom:1px solid var(--border);padding:6px 20px;display:flex;align-items:center;gap:16px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;flex-wrap:nowrap">
+  <span style="color:#3fb950;display:flex;align-items:center;gap:5px;flex-shrink:0">
+    <span style="width:6px;height:6px;border-radius:50%;background:#3fb950;animation:spulse 1.5s infinite;display:inline-block"></span>
+    Spring Boot 3.2.4
+  </span>
+  <span style="color:#484f58">|</span>
+  <span style="color:#8b949e;flex-shrink:0">&#9749; Java 21 &nbsp;·&nbsp; &#128036; MySQL 8.0 &nbsp;·&nbsp; Port 8080</span>
+  <span style="color:#484f58">|</span>
+  <span style="color:#388bfd;flex-shrink:0">GET /api/v1/jobs &rarr; <span id="sb-ms" style="color:#3fb950">42ms</span></span>
+  <span style="color:#484f58">|</span>
+  <span style="color:#8b949e;flex-shrink:0">JWT &bull; BCrypt &bull; Hibernate JPA</span>
+  <span style="color:#484f58">|</span>
+  <a href="api-status.html" style="color:#d2a8ff;text-decoration:none;flex-shrink:0">API Dashboard &rarr;</a>
+  <span style="color:#484f58">|</span>
+  <a href="backend.html" style="color:#ffa657;text-decoration:none;flex-shrink:0">Java Architecture &rarr;</a>
+</div>
+<style>@keyframes spulse{0%,100%{box-shadow:0 0 0 0 rgba(63,185,80,.5)}50%{box-shadow:0 0 0 4px transparent}}</style>
+
+<div class="announce-bar">
+  <span class="live-dot"></span>
+  <strong>New:</strong>
+  <span>13 dedicated learning modules — Java, Spring Boot, AWS, React, System Design &amp; more!</span>
+  <a href="#modules">Explore all modules &rarr;</a>
+</div>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" class="active">Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">AI Chat &rarr;</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" class="active" onclick="closeMobileMenu()">&#127968; Home</a>
+  <a href="learn.html" onclick="closeMobileMenu()">&#129518; DSA</a>
+  <a href="aptitude.html" onclick="closeMobileMenu()">&#129518; Aptitude</a>
+  <a href="coding.html" onclick="closeMobileMenu()">&#128187; Coding</a>
+  <a href="java.html" onclick="closeMobileMenu()">&#9749; Java</a>
+  <a href="springboot.html" onclick="closeMobileMenu()">&#127807; Spring Boot</a>
+  <a href="frontend.html" onclick="closeMobileMenu()">&#127912; Frontend</a>
+  <a href="aws.html" onclick="closeMobileMenu()">&#9729;&#65039; AWS &amp; Cloud</a>
+  <a href="systemdesign.html" onclick="closeMobileMenu()">&#127959;&#65039; System Design</a>
+  <a href="companies.html" onclick="closeMobileMenu()">&#127970; Companies</a>
+  <a href="roadmaps.html" onclick="closeMobileMenu()">&#128506;&#65039; Roadmaps</a>
+  <a href="certifications.html" onclick="closeMobileMenu()">&#127942; Certifications</a>
+  <a href="interview.html" onclick="closeMobileMenu()">&#127919; Interview</a>
+  <a href="jobs.html" onclick="closeMobileMenu()">&#128188; Jobs</a>
+  <a href="resume.html" onclick="closeMobileMenu()">&#128196; Resume</a>
+  <a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">&#129302; AI Chat &rarr;</a>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow"><span class="live-dot"></span><span id="heroBadge">2,847 jobs posted in last 48h</span></div>
+  <h1>Learn. Build.<br/><span class="hi">Get Hired.</span></h1>
+  <p class="hero-sub">India's most complete placement platform — 13 dedicated learning modules covering Java, Spring Boot, AWS, React, System Design, Interview Prep &amp; live jobs.</p>
+  <div class="hero-actions">
+    <a href="learn.html" class="btn btn-green btn-lg">&#128640; Start Learning</a>
+    <a href="jobs.html" class="btn btn-outline btn-lg">&#128188; Browse Jobs</a>
+    <a href="chatbot.html" class="btn btn-outline btn-lg">&#129302; AI Advisor</a>
+  </div>
+</div>
+
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-item"><span style="font-size:18px">&#128216;</span><div><div class="stat-val">13</div><div class="stat-lbl">Learning Modules</div></div></div>
+    <div class="stat-item"><span style="font-size:18px">&#128188;</span><div><div class="stat-val" id="jobCount">2,847</div><div class="stat-lbl">Jobs (48h)</div></div></div>
+    <div class="stat-item"><span style="font-size:18px">&#129518;</span><div><div class="stat-val">400+</div><div class="stat-lbl">DSA Problems</div></div></div>
+    <div class="stat-item"><span style="font-size:18px">&#127970;</span><div><div class="stat-val">20+</div><div class="stat-lbl">Companies</div></div></div>
+    <div class="stat-item"><span style="font-size:18px">&#128196;</span><div><div class="stat-val">15+</div><div class="stat-lbl">Resume Templates</div></div></div>
+    <div class="stat-item"><span style="font-size:18px">&#127942;</span><div><div class="stat-val">8</div><div class="stat-lbl">Career Roadmaps</div></div></div>
+    <div class="stat-item"><span style="font-size:18px">&#128101;</span><div><div class="stat-val">50k+</div><div class="stat-lbl">Students</div></div></div>
+  </div>
+</div>
+
+<div class="page-wrap" id="modules">
+
+<!-- MODULES -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="dot"></span>All Learning Modules</div>
+    <span style="font-size:13px;color:var(--text2)">13 dedicated pages</span>
+  </div>
+  <div class="modules-grid">
+
+    <a href="learn.html" class="module-card mc-g">
+      <div class="mc-icon">&#129518;</div>
+      <div class="mc-name">Data Structures &amp; Algorithms</div>
+      <div class="mc-desc">Arrays, Trees, DP, Graphs, Sorting, LinkedLists — placement essential</div>
+      <div class="mc-topics"><span class="mc-tag">Arrays</span><span class="mc-tag">Trees</span><span class="mc-tag">DP</span><span class="mc-tag">Graphs</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="aptitude.html" class="module-card mc-b">
+      <div class="mc-icon">&#128207;</div>
+      <div class="mc-name">Aptitude &amp; Reasoning</div>
+      <div class="mc-desc">Quant, Logical, Verbal, Data Interpretation — with shortcuts &amp; tricks</div>
+      <div class="mc-topics"><span class="mc-tag">Quant</span><span class="mc-tag">Logical</span><span class="mc-tag">Verbal</span><span class="mc-tag">DI</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="coding.html" class="module-card mc-o">
+      <div class="mc-icon">&#128187;</div>
+      <div class="mc-name">Coding Practice</div>
+      <div class="mc-desc">Easy to Hard — Java, Python, C++ with company-specific problems</div>
+      <div class="mc-topics"><span class="mc-tag">Java</span><span class="mc-tag">Python</span><span class="mc-tag">C++</span><span class="mc-tag">Easy→Hard</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="genai.html" class="module-card" style="border-color:rgba(168,85,247,.3);background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(168,85,247,.05))">
+      <div class="mc-icon">🤖</div>
+      <div class="mc-name" style="background:linear-gradient(90deg,#a855f7,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent">GenAI & LLMs</div>
+      <div class="mc-desc">Transformers, Prompt Engineering, RAG, Fine-tuning, AI Ethics & Safety</div>
+      <div class="mc-topics"><span class="mc-tag">LLMs</span><span class="mc-tag">Prompting</span><span class="mc-tag">RAG</span><span class="mc-tag">AI Ethics</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="java.html" class="module-card mc-o">
+      <div class="mc-icon">&#9749;</div>
+      <div class="mc-name">Java Programming</div>
+      <div class="mc-desc">OOPs, Collections, Multithreading, Streams, Java 8+, Interview Qs</div>
+      <div class="mc-topics"><span class="mc-tag">OOPs</span><span class="mc-tag">Collections</span><span class="mc-tag">Streams</span><span class="mc-tag">Threads</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="springboot.html" class="module-card mc-g">
+      <div class="mc-icon">&#127807;</div>
+      <div class="mc-name">Spring Boot &amp; Backend</div>
+      <div class="mc-desc">REST APIs, Hibernate/JPA, JWT Security, Microservices, MySQL</div>
+      <div class="mc-topics"><span class="mc-tag">REST APIs</span><span class="mc-tag">JPA</span><span class="mc-tag">JWT</span><span class="mc-tag">MySQL</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="frontend.html" class="module-card mc-b">
+      <div class="mc-icon">&#127912;</div>
+      <div class="mc-name">Frontend Development</div>
+      <div class="mc-desc">HTML, CSS, JavaScript, React, TypeScript, Next.js — from basics to production</div>
+      <div class="mc-topics"><span class="mc-tag">React</span><span class="mc-tag">TypeScript</span><span class="mc-tag">Next.js</span><span class="mc-tag">Tailwind</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="aws.html" class="module-card mc-o">
+      <div class="mc-icon">&#9729;&#65039;</div>
+      <div class="mc-name">AWS &amp; Cloud Computing</div>
+      <div class="mc-desc">AWS core services, Docker, Kubernetes, CI/CD, CLF-C02 &amp; SAA-C03 cert prep</div>
+      <div class="mc-topics"><span class="mc-tag">EC2</span><span class="mc-tag">S3</span><span class="mc-tag">Lambda</span><span class="mc-tag">Docker</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="systemdesign.html" class="module-card mc-p">
+      <div class="mc-icon">&#127959;&#65039;</div>
+      <div class="mc-name">System Design</div>
+      <div class="mc-desc">HLD, LLD, Design Patterns, SOLID, and real-world case studies (Uber, YouTube)</div>
+      <div class="mc-topics"><span class="mc-tag">HLD</span><span class="mc-tag">LLD</span><span class="mc-tag">Patterns</span><span class="mc-tag">Case Studies</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="companies.html" class="module-card mc-b">
+      <div class="mc-icon">&#127970;</div>
+      <div class="mc-name">Company-Wise Prep</div>
+      <div class="mc-desc">TCS, Infosys, Wipro, Cognizant, Zoho, Freshworks — rounds &amp; previous Qs</div>
+      <div class="mc-topics"><span class="mc-tag">TCS NQT</span><span class="mc-tag">Infosys</span><span class="mc-tag">Wipro</span><span class="mc-tag">Zoho</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="roadmaps.html" class="module-card mc-g">
+      <div class="mc-icon">&#128506;&#65039;</div>
+      <div class="mc-name">Career Roadmaps</div>
+      <div class="mc-desc">8 career tracks — Full-Stack, Data Science, DevOps, Android, AI/ML, Cybersecurity</div>
+      <div class="mc-topics"><span class="mc-tag">Full-Stack</span><span class="mc-tag">DevOps</span><span class="mc-tag">ML</span><span class="mc-tag">Android</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="certifications.html" class="module-card mc-gold">
+      <div class="mc-icon">&#127942;</div>
+      <div class="mc-name">Certifications</div>
+      <div class="mc-desc">AWS, Azure, Kubernetes, Spring Professional, Google — beginner to advanced</div>
+      <div class="mc-topics"><span class="mc-tag">AWS CLF</span><span class="mc-tag">AZ-900</span><span class="mc-tag">CKA</span><span class="mc-tag">Spring</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="interview.html" class="module-card mc-p">
+      <div class="mc-icon">&#127919;</div>
+      <div class="mc-name">Interview Preparation</div>
+      <div class="mc-desc">HR, Technical, GD, Coding rounds — 500+ questions with model answers</div>
+      <div class="mc-topics"><span class="mc-tag">HR Qs</span><span class="mc-tag">Technical</span><span class="mc-tag">GD Topics</span><span class="mc-tag">Salary</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+    <a href="resume.html" class="module-card mc-g">
+      <div class="mc-icon">&#128196;</div>
+      <div class="mc-name">Resume Builder</div>
+      <div class="mc-desc">15+ ATS-friendly templates — edit, preview, download, set as primary</div>
+      <div class="mc-topics"><span class="mc-tag">15+ Templates</span><span class="mc-tag">ATS</span><span class="mc-tag">Download</span></div>
+      <div class="mc-arrow">Open module <span>&#8594;</span></div>
+    </a>
+
+  </div>
+</div>
+
+<!-- COMPANY QUICK PREP -->
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Quick Company Prep</div><a href="companies.html" class="see-all">All companies &rarr;</a></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a href="companies.html" class="btn btn-outline btn-sm">TCS NQT</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Infosys InfyTQ</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Wipro NLTH</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Cognizant GenC</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Accenture</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Capgemini</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">HCL</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Zoho</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Deloitte</a>
+    <a href="companies.html" class="btn btn-outline btn-sm">Freshworks</a>
+  </div>
+</div>
+
+<!-- LIVE JOBS -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title"><span class="dot"></span>Live Job Board <span class="badge badge-green" style="margin-left:8px"><span class="live-dot" style="width:5px;height:5px;margin-right:3px"></span>Live</span></div>
+    <a href="jobs.html" class="see-all">All jobs &rarr;</a>
+  </div>
+  <div class="jobs-hdr"><span class="live-dot"></span><span style="font-size:14px;font-weight:700;color:var(--green2)" id="liveCount">Loading...</span><span style="font-size:13px;color:var(--text2)">jobs posted in last 48h &middot; auto-refreshes every 30s</span></div>
+  <div class="jobs-grid" id="homeJobs"></div>
+</div>
+
+<!-- RESUME -->
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Resume Builder</div><a href="resume.html" class="see-all">All 15+ templates &rarr;</a></div>
+  <div class="resume-grid" id="homeResumes"></div>
+</div>
+
+<!-- AI CTA -->
+<div class="section">
+  <div class="cta-banner">
+    <div>
+      <h3 style="font-size:20px;font-weight:800;margin-bottom:8px">&#129302; Your Personal AI Career Advisor</h3>
+      <p style="font-size:13.5px;color:var(--text2);max-width:500px">Get instant answers on TCS NQT prep, Spring Boot, AWS certs, resume writing, salary negotiation, and any career question — powered by LLaMA 3.3 70B via Groq.</p>
+    </div>
+    <a href="chatbot.html" class="btn btn-green btn-lg" style="flex-shrink:0;white-space:nowrap">Chat with AI Now &rarr;</a>
+  </div>
+</div>
+
+</div>
+
+<!-- JOB MODAL -->
+<div class="modal-overlay" id="jobModal">
+  <div class="modal"><div class="modal-header"><div class="modal-title" id="modalTitle">Job Details</div><button class="modal-close" onclick="closeModal()">&#215;</button></div><div id="modalBody"></div></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:20px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>13 learning modules. All-in-one placement platform for Indian engineers.</p></div>
+    <div class="footer-links"><h4>Programming</h4><ul><li><a href="java.html">Java</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="frontend.html">Frontend / React</a></li><li><a href="coding.html">Coding Practice</a></li></ul></div>
+    <div class="footer-links"><h4>Cloud &amp; Design</h4><ul><li><a href="aws.html">AWS &amp; Cloud</a></li><li><a href="systemdesign.html">System Design</a></li><li><a href="certifications.html">Certifications</a></li><li><a href="roadmaps.html">Career Roadmaps</a></li></ul></div>
+    <div class="footer-links"><h4>Placement</h4><ul><li><a href="companies.html">Companies</a></li><li><a href="interview.html">Interview Prep</a></li><li><a href="aptitude.html">Aptitude</a></li><li><a href="genai.html">GenAI &amp; LLMs</a></li><li><a href="learn.html">DSA</a></li></ul></div>
+    <div class="footer-links"><h4>Career</h4><ul><li><a href="jobs.html">Jobs</a></li><li><a href="resume.html">Resume Builder</a></li><li><a href="chatbot.html">AI Chat</a></li><li><a href="community.html">Community</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>&#169; 2025 CareerOS &#128640; Built for placement warriors</span><span>13 Modules &middot; Made for Indian Engineers</span></div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+const jT=["Software Engineer","Frontend Developer","Backend Developer","Full Stack Developer","Data Analyst","ML Engineer","DevOps Engineer","Android Developer","React Developer","Java Developer","Python Developer","SDE-1","Data Engineer","Cloud Engineer","Spring Boot Developer"];
+const co=["Google","Microsoft","Amazon","Flipkart","Swiggy","Zomato","Infosys","TCS","Wipro","HCL","Accenture","Deloitte","Paytm","PhonePe","CRED","Razorpay","Zepto","Meesho","Freshworks","Zoho"];
+const lc=["Bangalore","Mumbai","Hyderabad","Chennai","Pune","Delhi NCR","Remote","Noida","Ahmedabad"];
+const sk=[["React","Node.js","MongoDB"],["Java","Spring Boot","MySQL"],["Python","Django","PostgreSQL"],["Angular","TypeScript","AWS"],["Flutter","Dart","Firebase"],["Go","Docker","K8s"],["Python","TensorFlow","PyTorch"],["AWS","Lambda","DynamoDB"]];
+function rand(a){return a[Math.floor(Math.random()*a.length)]}
+function rn(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function genJob(){const s=rand(sk);return{id:Math.random().toString(36).slice(2),title:rand(jT),company:rand(co),loc:rand(lc),salary:rn(4,28)*100000,exp:rn(0,5),stack:s,posted:rn(1,47)+'h ago',match:rn(60,98)};}
+let jobs=[];
+function refresh(){
+  const n=rn(2400,3500);jobs=Array.from({length:30},genJob);
+  document.getElementById('liveCount').textContent=n.toLocaleString();
+  document.getElementById('jobCount').textContent=n.toLocaleString();
+  document.getElementById('heroBadge').textContent=n.toLocaleString()+' jobs posted in last 48h';
+  renderJobs();
+}
+function renderJobs(){
+  const el=document.getElementById('homeJobs');if(!el)return;
+  el.innerHTML=jobs.slice(0,6).map(j=>`<div class="job-card" onclick="openJob('${j.id}')"><div class="jc-head"><div class="jc-title">${j.title}</div><span class="jc-new">NEW</span></div><div class="jc-company">&#127970; ${j.company} &nbsp;&middot;&nbsp; &#128205; ${j.loc}</div><div class="jc-tags">${j.stack.map(s=>`<span class="badge badge-gray">${s}</span>`).join('')}<span class="badge badge-green">${j.exp===0?'Fresher':j.exp+'y exp'}</span></div><div class="jc-foot"><span class="jc-time">&#9201; ${j.posted}</span><div style="display:flex;gap:8px;align-items:center"><span class="jc-match">&#11088; ${j.match}%</span><button class="btn-train" onclick="event.stopPropagation();trainAI('${j.id}')">&#129302; Train AI</button></div></div></div>`).join('');
+}
+function openJob(id){
+  const j=jobs.find(x=>x.id===id);if(!j)return;
+  document.getElementById('modalTitle').textContent=j.title+' @ '+j.company;
+  document.getElementById('modalBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><div style="font-size:17px;font-weight:700;color:var(--green2)">${j.company}</div><div style="color:var(--text2);font-size:13px">&#128205; ${j.loc} &middot; &#9201; ${j.posted}</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800">&#8377;${(j.salary/100000).toFixed(1)} LPA</div><div style="font-size:12px;color:var(--text2)">${j.exp===0?'Fresher':j.exp+'+ yrs'}</div></div></div><div><div class="label">Required Skills</div><div style="display:flex;gap:8px;flex-wrap:wrap">${j.stack.map(s=>`<span class="badge badge-blue">${s}</span>`).join('')}</div></div><div class="alert alert-warn"><div><strong>&#11088; ${j.match}% Resume Match</strong><br/>Train with AI to improve your match score!</div></div><a href="chatbot.html" class="btn btn-green" style="justify-content:center;text-align:center">&#129302; Train with AI for this Job</a><button class="btn btn-outline" style="justify-content:center">&#128228; Apply Now</button></div>`;
+  document.getElementById('jobModal').classList.add('active');
+}
+function closeModal(){document.getElementById('jobModal').classList.remove('active');}
+function trainAI(id){const j=jobs.find(x=>x.id===id);if(j){localStorage.setItem('trainJob',JSON.stringify(j));location.href='chatbot.html';}}
+const tpl=[{name:'Minimal Pro',icon:'&#128203;',style:'Clean & ATS-friendly',c:'#2ea043'},{name:'Executive',icon:'&#128188;',style:'Corporate look',c:'#1f6feb'},{name:'Creative',icon:'&#127912;',style:'Bold & colorful',c:'#f0883e'},{name:'Tech Focus',icon:'&#128187;',style:'Developer-centric',c:'#8b5cf6'},{name:'Academic',icon:'&#127891;',style:'Research-friendly',c:'#e3b341'},{name:'Modern Dark',icon:'&#127769;',style:'Dark themed',c:'#484f58'}];
+function renderResumes(){
+  const el=document.getElementById('homeResumes');if(!el)return;
+  const p=localStorage.getItem('primaryResume')||'0';
+  el.innerHTML=tpl.map((t,i)=>`<div class="res-card ${p==i?'primary-selected':''}" onclick="location.href='resume.html'">${p==i?'<div class="primary-badge">&#11088; PRIMARY</div>':''}<div class="res-thumb" style="background:linear-gradient(135deg,${t.c}22,var(--bg3))">${t.icon}</div><div class="res-info"><div class="res-name">${t.name}</div><div class="res-style">${t.style}</div></div><div class="res-actions"><button class="res-btn" onclick="event.stopPropagation();location.href='resume.html'">Edit</button><button class="res-btn gold-btn" onclick="event.stopPropagation();setPrimary(${i})">&#11088; Primary</button></div></div>`).join('');
+}
+function setPrimary(i){localStorage.setItem('primaryResume',i);renderResumes();}
+refresh();renderResumes();setInterval(refresh,30000);
+document.getElementById('jobModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+
+<script>
+setInterval(()=>{
+  const el=document.getElementById('sb-ms');
+  if(el) el.textContent=(30+Math.floor(Math.random()*40))+'ms';
+},3000);
+</script>
+
+</body>
+</html>

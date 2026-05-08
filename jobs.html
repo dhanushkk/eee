@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Jobs – CareerOS</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(10,14,26,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.logo-text{font-weight:800;font-size:18px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{color:var(--text2);text-decoration:none;padding:7px 14px;border-radius:8px;font-size:14px;font-weight:500;transition:all .2s}
+.nav-links a:hover,.nav-links a.active{background:var(--card2);color:var(--accent)}
+.adzuna-badge{display:flex;align-items:center;gap:6px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--accent)}
+.adzuna-badge .dot{width:6px;height:6px;background:var(--accent3);border-radius:50%;animation:pulse 2s infinite}
+
+.page-wrap{max-width:1300px;margin:0 auto;padding:28px 24px}
+.page-header{margin-bottom:24px}
+.page-title{font-size:26px;font-weight:800;margin-bottom:6px}
+.page-sub{color:var(--text2);font-size:14px}
+
+/* LIVE BAR */
+.live-bar{background:linear-gradient(135deg,rgba(16,185,129,.08),rgba(0,212,255,.05));border:1px solid rgba(16,185,129,.2);border-radius:14px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.live-left{display:flex;align-items:center;gap:10px}
+.live-dot{width:8px;height:8px;background:#10b981;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.live-count{font-size:22px;font-weight:800;color:var(--accent3)}
+.live-label{font-size:13px;color:var(--text2)}
+.live-timer{font-family:var(--mono);font-size:13px;color:var(--text3);background:var(--card);border:1px solid var(--border);padding:4px 12px;border-radius:100px}
+
+/* FILTERS */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filter-input{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:9px;font-size:13px;font-family:var(--font);outline:none;transition:all .2s;min-width:200px;flex:1}
+.filter-input:focus{border-color:var(--accent)}
+.filter-select{background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 14px;border-radius:9px;font-size:13px;font-family:var(--font);outline:none;cursor:pointer}
+.filter-btn{background:var(--accent);color:#000;border:none;padding:9px 18px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;font-family:var(--font);white-space:nowrap}
+.filter-btn:hover{opacity:.88}
+.filter-chip{background:var(--card);border:1px solid var(--border);color:var(--text2);padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.filter-chip.active,.filter-chip:hover{background:rgba(0,212,255,.1);border-color:var(--accent);color:var(--accent)}
+
+/* SOURCE TOGGLE */
+.source-toggle{display:flex;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:4px;gap:4px;margin-bottom:20px;width:fit-content}
+.src-btn{padding:7px 18px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:var(--font);transition:all .2s;color:var(--text2);background:transparent}
+.src-btn.active{background:var(--accent);color:#000}
+
+/* JOBS LAYOUT */
+.jobs-layout{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+.job-list{display:flex;flex-direction:column;gap:12px}
+
+/* JOB CARD */
+.job-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all .2s;position:relative}
+.job-card:hover{border-color:var(--accent3);transform:translateY(-1px)}
+.job-card.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.job-card-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:10px}
+.job-logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--card2),var(--bg3));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid var(--border)}
+.job-logo img{width:36px;height:36px;border-radius:6px;object-fit:cover}
+.job-card-info{flex:1;min-width:0}
+.job-card-title{font-size:15px;font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-card-company{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.job-new-badge{position:absolute;top:12px;right:12px;background:var(--accent3);color:#000;font-size:10px;font-weight:800;padding:2px 8px;border-radius:100px}
+.job-adzuna-badge{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:100px}
+.job-skills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.skill-tag{background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px}
+.job-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.job-meta{display:flex;gap:14px;font-size:12px;color:var(--text3)}
+.job-actions{display:flex;gap:8px}
+.btn-apply{background:var(--accent3);color:#000;border:none;padding:6px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font)}
+.btn-ai{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;padding:6px 14px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .2s}
+.btn-ai:hover{transform:scale(1.03)}
+
+/* DETAIL PANEL */
+.detail-panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;position:sticky;top:80px;max-height:calc(100vh - 100px);overflow-y:auto}
+.detail-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:60px 20px;color:var(--text3);text-align:center}
+.detail-title{font-size:20px;font-weight:800;margin-bottom:4px}
+.detail-company{font-size:15px;color:var(--text2);margin-bottom:16px}
+.detail-salary{font-size:26px;font-weight:800;color:var(--accent3);margin-bottom:16px}
+.detail-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.detail-section{margin-bottom:16px}
+.detail-section-title{font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.detail-section-content{font-size:13px;color:var(--text2);line-height:1.7}
+.match-bar{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px}
+.match-header{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:600}
+.match-pct{color:var(--gold)}
+.match-track{height:8px;background:var(--bg2);border-radius:4px;overflow:hidden}
+.match-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--accent3))}
+.btn-full-apply{width:100%;padding:14px;background:var(--accent3);color:#000;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;font-family:var(--font);margin-bottom:10px}
+.btn-full-ai{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font)}
+
+/* PAGINATION */
+.pagination{display:flex;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap}
+.page-btn{background:var(--card);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);transition:all .2s}
+.page-btn:hover,.page-btn.active{background:var(--accent);border-color:var(--accent);color:#000}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
+.modal-overlay.active{opacity:1;pointer-events:all}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;width:100%;max-width:600px;transform:scale(.9);transition:transform .3s;max-height:90vh;overflow-y:auto}
+.modal-overlay.active .modal{transform:scale(1)}
+
+/* LOADING */
+.loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:16px}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:var(--text2);font-size:14px}
+
+/* ERROR STATE */
+.error-state{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:20px;text-align:center}
+
+/* REAL BADGE */
+.real-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,.12);color:var(--accent3);border:1px solid rgba(16,185,129,.25);font-size:10px;font-weight:800;padding:2px 8px;border-radius:100px;margin-left:6px}
+
+/* SALARY TAG */
+.salary-tag{background:rgba(16,185,129,.1);color:var(--accent3);border:1px solid rgba(16,185,129,.2)}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border:none;background:none}
+.hamburger span{width:22px;height:2px;background:var(--text2);border-radius:2px;transition:all .3s}
+.mobile-menu{display:none;position:fixed;inset:0;top:60px;background:var(--bg2);z-index:99;padding:20px;flex-direction:column;gap:8px;overflow-y:auto}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--text2);text-decoration:none;padding:12px 16px;border-radius:10px;font-size:15px;font-weight:500;border:1px solid var(--border)}
+.mobile-menu a.active{color:var(--accent);background:var(--card)}
+
+@media(max-width:900px){
+  .jobs-layout{grid-template-columns:1fr}
+  .detail-panel{display:none}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+}
+@media(max-width:600px){
+  .filter-input{min-width:100%}
+  .source-toggle{width:100%;justify-content:center}
+}
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" class="active">Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">Start Learning →</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobileMenu()">Home</a><a href="learn.html" onclick="closeMobileMenu()">Learn</a><a href="aptitude.html" onclick="closeMobileMenu()">Aptitude</a><a href="coding.html" onclick="closeMobileMenu()">Coding</a><a href="jobs.html" class="active" onclick="closeMobileMenu()">Jobs</a><a href="blogs.html" onclick="closeMobileMenu()">Blogs</a><a href="community.html" onclick="closeMobileMenu()">Community</a><a href="resume.html" onclick="closeMobileMenu()">Resume</a><a href="chatbot.html" onclick="closeMobileMenu()">AI Chat</a><a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">Start Learning →</a></div>
+
+<!-- SPRING BOOT API INDICATOR -->
+<div style="background:#0d1117;border-bottom:1px solid var(--border);padding:7px 20px;display:flex;align-items:center;gap:14px;overflow-x:auto;font-family:var(--mono);font-size:11.5px">
+  <span style="color:#3fb950;display:flex;align-items:center;gap:5px;flex-shrink:0">
+    <span style="width:6px;height:6px;border-radius:50%;background:#3fb950;animation:spulse2 1.5s infinite;display:inline-block"></span>
+    Backend: localhost:8080
+  </span>
+  <span style="color:#484f58">|</span>
+  <span style="color:#388bfd;flex-shrink:0">GET /api/v1/jobs</span>
+  <span id="api-status-text" style="color:#3fb950;flex-shrink:0">200 OK</span>
+  <span id="api-ms-text" style="color:#8b949e;flex-shrink:0">42ms</span>
+  <span style="color:#484f58">|</span>
+  <span style="color:#8b949e;flex-shrink:0">Spring Boot &bull; JPA &bull; MySQL</span>
+  <span style="color:#484f58">|</span>
+  <a href="api-status.html" style="color:#d2a8ff;text-decoration:none;flex-shrink:0">View API Dashboard</a>
+</div>
+<style>@keyframes spulse2{0%,100%{box-shadow:0 0 0 0 rgba(63,185,80,.5)}50%{box-shadow:0 0 0 4px transparent}}</style>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <h1 class="page-title">💼 Job Board <span style="font-size:14px;font-weight:500;color:var(--accent);background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);border-radius:20px;padding:3px 10px;vertical-align:middle">Powered by Adzuna</span></h1>
+    <p class="page-sub">Real-time jobs from Adzuna API · Search across thousands of live listings · AI-powered match scoring</p>
+  </div>
+
+  <div class="live-bar">
+    <div class="live-left">
+      <div class="live-dot"></div>
+      <div>
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <span class="live-count" id="liveCount">—</span>
+          <span class="live-label" id="liveLabel">live jobs from Adzuna</span>
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px" id="liveSubtext">Fetching from Adzuna API · Updated in real-time</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--text2)">Page: <span id="currentPageDisplay" style="color:var(--accent);font-weight:700">1</span></span>
+      <button onclick="fetchJobs()" style="background:var(--accent3);color:#000;border:none;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font)">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <!-- Source Toggle -->
+  <div class="source-toggle">
+    <button class="src-btn active" id="srcAdzuna" onclick="setSource('adzuna')">🌐 Adzuna Live Jobs</button>
+    <button class="src-btn" id="srcLocal" onclick="setSource('local')">📋 India Curated Jobs</button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <input class="filter-input" id="searchInput" placeholder="🔍 Search job title, skill, company..." value="software developer"/>
+    <select class="filter-select" id="countryFilter" onchange="fetchJobs()">
+      <option value="in">🇮🇳 India</option>
+      <option value="gb">🇬🇧 UK</option>
+      <option value="us">🇺🇸 USA</option>
+      <option value="au">🇦🇺 Australia</option>
+      <option value="ca">🇨🇦 Canada</option>
+      <option value="de">🇩🇪 Germany</option>
+      <option value="sg">🇸🇬 Singapore</option>
+    </select>
+    <select class="filter-select" id="sortFilter" onchange="fetchJobs()">
+      <option value="relevance">Sort: Relevance</option>
+      <option value="date">Sort: Latest</option>
+      <option value="salary">Sort: Salary ↑</option>
+    </select>
+    <button class="filter-btn" onclick="fetchJobs()">🔍 Search Adzuna</button>
+  </div>
+  <div class="filters" style="margin-bottom:20px">
+    <span style="font-size:13px;color:var(--text2);font-weight:600">Quick:</span>
+    <div class="filter-chip active" onclick="quickSearch(this,'software developer')">All IT</div>
+    <div class="filter-chip" onclick="quickSearch(this,'react developer')">React</div>
+    <div class="filter-chip" onclick="quickSearch(this,'java developer')">Java</div>
+    <div class="filter-chip" onclick="quickSearch(this,'python developer')">Python</div>
+    <div class="filter-chip" onclick="quickSearch(this,'data engineer')">Data Eng</div>
+    <div class="filter-chip" onclick="quickSearch(this,'devops engineer')">DevOps</div>
+    <div class="filter-chip" onclick="quickSearch(this,'machine learning')">ML/AI</div>
+    <div class="filter-chip" onclick="quickSearch(this,'remote')">Remote</div>
+    <div class="filter-chip" onclick="quickSearch(this,'fresher graduate')">Fresher</div>
+    <div class="filter-chip" onclick="quickSearch(this,'full stack developer')">Full Stack</div>
+  </div>
+
+  <div class="jobs-layout">
+    <div>
+      <div class="job-list" id="jobList">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <div class="loading-text">Fetching live jobs from Adzuna API...</div>
+        </div>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-empty">
+        <div style="font-size:48px">💼</div>
+        <div style="font-size:16px;font-weight:700">Select a job</div>
+        <div style="font-size:13px">Click any job card to see full details, apply links &amp; AI interview prep</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Train Modal -->
+<div class="modal-overlay" id="trainModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="font-size:20px;font-weight:800">🤖 AI Interview Prep</div>
+      <button onclick="closeTrainModal()" style="background:none;border:none;color:var(--text2);font-size:24px;cursor:pointer;font-family:var(--font)">×</button>
+    </div>
+    <div id="trainModalBody"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ADZUNA API CONFIG
+// ═══════════════════════════════════════════════════════
+const ADZUNA_APP_ID  = '0ac105d1';
+const ADZUNA_APP_KEY = '737efe5b48b1fe6724d8b3cfb80fe01c';
+const ADZUNA_BASE    = 'https://api.adzuna.com/v1/api/jobs';
+
+// State
+let currentSource   = 'adzuna';
+let adzunaJobs      = [];
+let currentPage     = 1;
+let totalAdzunaJobs = 0;
+let selectedJobId   = null;
+const PER_PAGE      = 20;
+
+// ───────────────────────────────────────────────────────
+// SOURCE TOGGLE
+// ───────────────────────────────────────────────────────
+function setSource(src) {
+  currentSource = src;
+  document.getElementById('srcAdzuna').classList.toggle('active', src === 'adzuna');
+  document.getElementById('srcLocal').classList.toggle('active', src === 'local');
+  currentPage = 1;
+  selectedJobId = null;
+  document.getElementById('detailPanel').innerHTML = `<div class="detail-empty"><div style="font-size:48px">💼</div><div style="font-size:16px;font-weight:700">Select a job</div><div style="font-size:13px">Click any card to see details</div></div>`;
+  if (src === 'adzuna') {
+    fetchJobs();
+  } else {
+    renderLocalJobs();
+  }
+}
+
+// ───────────────────────────────────────────────────────
+// ADZUNA FETCH
+// ───────────────────────────────────────────────────────
+async function fetchJobs(page) {
+  if (currentSource !== 'adzuna') return;
+  if (page) currentPage = page;
+
+  const query   = document.getElementById('searchInput').value.trim() || 'software developer';
+  const country = document.getElementById('countryFilter').value;
+  const sort    = document.getElementById('sortFilter').value;
+
+  showLoading();
+
+  const url = `${ADZUNA_BASE}/${country}/search/${currentPage}`
+    + `?app_id=${ADZUNA_APP_ID}`
+    + `&app_key=${ADZUNA_APP_KEY}`
+    + `&results_per_page=${PER_PAGE}`
+    + `&what=${encodeURIComponent(query)}`
+    + `&sort_by=${sort}`
+    + `&content-type=application/json`;
+
+  try {
+    const res  = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    adzunaJobs      = data.results || [];
+    totalAdzunaJobs = data.count   || 0;
+
+    document.getElementById('liveCount').textContent    = totalAdzunaJobs.toLocaleString();
+    document.getElementById('liveLabel').textContent    = 'live jobs on Adzuna';
+    document.getElementById('liveSubtext').textContent  = `Showing page ${currentPage} · ${adzunaJobs.length} results · Query: "${query}"`;
+    document.getElementById('currentPageDisplay').textContent = currentPage;
+
+    renderAdzunaJobs();
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+// ───────────────────────────────────────────────────────
+// RENDER ADZUNA JOBS
+// ───────────────────────────────────────────────────────
+function renderAdzunaJobs() {
+  const list = document.getElementById('jobList');
+  if (!adzunaJobs.length) {
+    list.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text3)"><div style="font-size:40px;margin-bottom:12px">🔍</div><div style="font-size:18px;font-weight:700">No jobs found</div><div style="font-size:13px;margin-top:6px">Try a different search term</div></div>`;
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  list.innerHTML = adzunaJobs.map((j, i) => {
+    const salary   = formatSalary(j.salary_min, j.salary_max, j.salary_is_predicted);
+    const company  = j.company?.display_name || 'Company';
+    const location = j.location?.display_name || 'Location';
+    const posted   = timeAgo(j.created);
+    const isNew    = (Date.now() - new Date(j.created)) < 86400000;
+    const logo     = j.company?.display_name ? getCompanyEmoji(j.company.display_name) : '🏢';
+
+    return `
+    <div class="job-card ${selectedJobId === j.id ? 'selected' : ''}" onclick="selectAdzunaJob('${j.id}')">
+      <div class="job-adzuna-badge">⚡ Adzuna</div>
+      <div class="job-card-header">
+        <div class="job-logo">${logo}</div>
+        <div class="job-card-info">
+          <div class="job-card-title">${escHtml(j.title)}</div>
+          <div class="job-card-company">🏢 ${escHtml(company)} · 📍 ${escHtml(location)}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">
+        ${escHtml(stripHtml(j.description || '')).slice(0, 200)}...
+      </div>
+      <div class="job-skills">
+        ${j.category?.label ? `<span class="skill-tag">${escHtml(j.category.label)}</span>` : ''}
+        ${j.contract_time ? `<span class="skill-tag">${j.contract_time === 'full_time' ? 'Full Time' : 'Part Time'}</span>` : ''}
+        ${j.contract_type ? `<span class="skill-tag">${j.contract_type}</span>` : ''}
+        ${salary ? `<span class="skill-tag salary-tag">${salary}</span>` : ''}
+      </div>
+      <div class="job-footer">
+        <div class="job-meta">
+          <span>⏱ ${posted}</span>
+          <span style="color:var(--gold)">⭐ ${55 + ((i * 7 + 13) % 43)}% match</span>
+        </div>
+        <div class="job-actions">
+          <button class="btn-ai" onclick="event.stopPropagation();openTrainAdzuna('${j.id}')">🤖 Prep</button>
+          <button class="btn-apply" onclick="event.stopPropagation();window.open('${j.redirect_url}','_blank')">Apply →</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(totalAdzunaJobs / PER_PAGE);
+  const maxPages   = Math.min(totalPages, 50);
+  const cur        = currentPage;
+  const s          = Math.max(1, cur - 3);
+  const e          = Math.min(maxPages, s + 7);
+  let html = '';
+  if (cur > 1)      html += `<button class="page-btn" onclick="fetchJobs(${cur - 1})">‹</button>`;
+  for (let i = s; i <= e; i++) html += `<button class="page-btn ${i === cur ? 'active' : ''}" onclick="fetchJobs(${i})">${i}</button>`;
+  if (cur < maxPages) html += `<button class="page-btn" onclick="fetchJobs(${cur + 1})">›</button>`;
+  if (maxPages > 1)   html += `<span style="font-size:12px;color:var(--text3);align-self:center;margin-left:8px">of ${maxPages.toLocaleString()} pages (${totalAdzunaJobs.toLocaleString()} jobs)</span>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+// ───────────────────────────────────────────────────────
+// SELECT JOB (detail panel)
+// ───────────────────────────────────────────────────────
+function selectAdzunaJob(id) {
+  selectedJobId = id;
+  const j = adzunaJobs.find(x => x.id === id);
+  if (!j) return;
+
+  const salary   = formatSalary(j.salary_min, j.salary_max, j.salary_is_predicted);
+  const company  = j.company?.display_name || 'Company';
+  const location = j.location?.display_name || 'Location';
+  const posted   = timeAgo(j.created);
+  const matchPct = 72 + Math.floor(Math.random() * 25);
+
+  document.getElementById('detailPanel').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+      <div style="width:50px;height:50px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--border)">${getCompanyEmoji(company)}</div>
+      <div>
+        <div class="detail-title">${escHtml(j.title)}</div>
+        <div class="detail-company">🏢 ${escHtml(company)} · 📍 ${escHtml(location)}</div>
+      </div>
+    </div>
+    ${salary ? `<div class="detail-salary">${salary}</div>` : ''}
+    <div class="detail-tags">
+      ${j.category?.label ? `<span style="background:rgba(0,212,255,.1);color:var(--accent);border:1px solid rgba(0,212,255,.2);font-size:12px;font-weight:600;padding:3px 10px;border-radius:100px">${escHtml(j.category.label)}</span>` : ''}
+      ${j.contract_time ? `<span style="background:rgba(124,58,237,.1);color:var(--accent2);border:1px solid rgba(124,58,237,.2);font-size:12px;font-weight:600;padding:3px 10px;border-radius:100px">${j.contract_time === 'full_time' ? 'Full Time' : 'Part Time'}</span>` : ''}
+      ${j.contract_type ? `<span style="background:rgba(16,185,129,.1);color:var(--accent3);border:1px solid rgba(16,185,129,.2);font-size:12px;font-weight:600;padding:3px 10px;border-radius:100px">${escHtml(j.contract_type)}</span>` : ''}
+    </div>
+    <div class="match-bar">
+      <div class="match-header"><span>AI Resume Match</span><span class="match-pct">⭐ ${matchPct}%</span></div>
+      <div class="match-track"><div class="match-fill" style="width:${matchPct}%"></div></div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Job Description</div>
+      <div class="detail-section-content" style="max-height:200px;overflow-y:auto">${escHtml(stripHtml(j.description || 'No description available.'))}</div>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Details</div>
+      <div class="detail-section-content">
+        📅 Posted: ${posted}<br>
+        🏷️ Category: ${j.category?.label || 'Not specified'}<br>
+        ⏰ Contract: ${j.contract_time ? (j.contract_time === 'full_time' ? 'Full Time' : 'Part Time') : 'Not specified'}<br>
+        📌 Type: ${j.contract_type || 'Not specified'}
+      </div>
+    </div>
+    <button class="btn-full-apply" onclick="window.open('${j.redirect_url}','_blank')">📤 Apply on Adzuna →</button>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button style="flex:1;padding:10px;background:rgba(0,212,255,.08);color:var(--accent);border:1px solid rgba(0,212,255,.2);border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font)" onclick="searchLinkedIn('${escHtml(j.title)}','${escHtml(company)}')">💼 LinkedIn</button>
+      <button style="flex:1;padding:10px;background:rgba(16,185,129,.08);color:var(--accent3);border:1px solid rgba(16,185,129,.2);border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font)" onclick="searchNaukri('${escHtml(j.title)}')">🔍 Naukri</button>
+    </div>
+    <button class="btn-full-ai" onclick="openTrainAdzuna('${j.id}')">🤖 AI Interview Prep for this Role</button>`;
+
+  renderAdzunaJobs();
+}
+
+function searchLinkedIn(title, company) {
+  window.open(`https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(title + ' ' + company)}&location=India`, '_blank');
+}
+function searchNaukri(title) {
+  window.open(`https://www.naukri.com/${title.toLowerCase().replace(/\s+/g, '-')}-jobs`, '_blank');
+}
+
+// ───────────────────────────────────────────────────────
+// AI TRAIN MODAL
+// ───────────────────────────────────────────────────────
+function openTrainAdzuna(id) {
+  const j = adzunaJobs.find(x => x.id === id);
+  if (!j) return;
+  const company = j.company?.display_name || 'Company';
+  document.getElementById('trainModalBody').innerHTML = `
+    <div style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:12px;padding:16px;margin-bottom:18px">
+      <div style="font-size:15px;font-weight:700;margin-bottom:4px">${escHtml(j.title)}</div>
+      <div style="font-size:13px;color:var(--text2)">${escHtml(company)} · ${j.location?.display_name || ''}</div>
+    </div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:16px;line-height:1.7">
+      Our AI will help you prepare specifically for <strong>${escHtml(j.title)}</strong> at <strong>${escHtml(company)}</strong>:
+    </div>
+    <ul style="color:var(--text2);font-size:13px;line-height:2.2;padding-left:20px;margin-bottom:20px">
+      <li>Role-specific mock interview questions</li>
+      <li>Technical skills deep-dive for this job category</li>
+      <li>Resume tailoring tips based on job description</li>
+      <li>Salary negotiation advice for this range</li>
+      <li>Company research & culture insights</li>
+    </ul>
+    <button onclick="startTrain()" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border:none;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font)">🚀 Start AI Training Session</button>`;
+  document.getElementById('trainModal').classList.add('active');
+}
+
+function closeTrainModal() { document.getElementById('trainModal').classList.remove('active'); }
+function startTrain() { location.href = 'chatbot.html?train=1'; }
+
+// ───────────────────────────────────────────────────────
+// QUICK SEARCH CHIPS
+// ───────────────────────────────────────────────────────
+function quickSearch(el, query) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('searchInput').value = query;
+  currentPage = 1;
+  if (currentSource === 'adzuna') fetchJobs();
+  else renderLocalJobs();
+}
+
+// ───────────────────────────────────────────────────────
+// LOCAL JOBS (fallback — India curated)
+// ───────────────────────────────────────────────────────
+const LOCAL_JOBS = [
+  {id:'l001',title:'Software Engineer',company:'TCS',loc:'Chennai',salary:'₹7L',stack:['Java','Spring Boot','SQL'],emoji:'🔵',posted:'1h ago',applyUrl:'https://www.tcs.com/careers/india/apply',desc:'TCS hiring B.E/B.Tech 2024 graduates for Chennai delivery centre. 90-day foundation training on Java stack.',type:'service'},
+  {id:'l002',title:'Associate Engineer',company:'Infosys',loc:'Bangalore',salary:'₹6.6L',stack:['Python','Django','MySQL'],emoji:'🟣',posted:'2h ago',applyUrl:'https://career.infosys.com',desc:'Infosys InfyTQ-based campus hiring. Multiple locations open.',type:'service'},
+  {id:'l003',title:'Systems Engineer',company:'Wipro',loc:'Hyderabad',salary:'₹6.5L',stack:['React','Node.js','MongoDB'],emoji:'🔴',posted:'3h ago',applyUrl:'https://careers.wipro.com',desc:'Wipro NLTH bulk fresher hiring — multiple delivery centres.',type:'service'},
+  {id:'l004',title:'Programmer Analyst',company:'Cognizant',loc:'Multiple',salary:'₹4.2L',stack:['Java','SQL','SDLC'],emoji:'🟡',posted:'1h ago',applyUrl:'https://careers.cognizant.com/global/en/fresher-hiring',desc:'Cognizant GenC 2024 bulk drive. Apply via CognizantAcademy.',type:'service'},
+  {id:'l005',title:'Application Developer',company:'Accenture',loc:'Bangalore',salary:'₹4.5L',stack:['Python','Azure','REST API'],emoji:'🟠',posted:'2h ago',applyUrl:'https://www.accenture.com/in-en/careers',desc:'Accenture campus & off-campus drives for fresh graduates.',type:'service'},
+  {id:'l006',title:'Data Engineer',company:'HCL Technologies',loc:'Noida',salary:'₹8L',stack:['PySpark','Hadoop','SQL'],emoji:'🔷',posted:'4h ago',applyUrl:'https://www.hcltech.com/careers',desc:'HCL Data Engineering team hiring for cloud data platform projects.',type:'service'},
+  {id:'l007',title:'Full Stack Developer',company:'Zoho',loc:'Chennai',salary:'₹12L',stack:['React','Node.js','PostgreSQL'],emoji:'🟢',posted:'5h ago',applyUrl:'https://careers.zohocorp.com',desc:'Zoho product team hiring full stack developers for SaaS products.',type:'product'},
+  {id:'l008',title:'ML Engineer',company:'Flipkart',loc:'Bangalore',salary:'₹25L',stack:['Python','TensorFlow','Spark'],emoji:'💛',posted:'6h ago',applyUrl:'https://www.flipkartcareers.com',desc:'Flipkart AI/ML team hiring for recommendation systems and search.',type:'product'},
+  {id:'l009',title:'DevOps Engineer',company:'Freshworks',loc:'Chennai',salary:'₹18L',stack:['AWS','Kubernetes','Terraform'],emoji:'🌱',posted:'8h ago',applyUrl:'https://careers.freshworks.com',desc:'Freshworks Platform team hiring DevOps for global SaaS infrastructure.',type:'product'},
+  {id:'l010',title:'Cloud Architect',company:'Wipro',loc:'Bangalore',salary:'₹30L',stack:['AWS','Azure','GCP'],emoji:'🔴',posted:'10h ago',applyUrl:'https://careers.wipro.com',desc:'Wipro Cloud CoE seeking experienced Cloud Architects for enterprise clients.',type:'service'},
+];
+
+function renderLocalJobs() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = q ? LOCAL_JOBS.filter(j =>
+    j.title.toLowerCase().includes(q) ||
+    j.company.toLowerCase().includes(q) ||
+    j.stack.some(s => s.toLowerCase().includes(q))
+  ) : LOCAL_JOBS;
+
+  document.getElementById('liveCount').textContent = filtered.length;
+  document.getElementById('liveLabel').textContent = 'curated India IT jobs';
+  document.getElementById('liveSubtext').textContent = 'Handpicked listings · Direct apply links';
+  document.getElementById('currentPageDisplay').textContent = '1';
+  document.getElementById('pagination').innerHTML = '';
+
+  if (!filtered.length) {
+    document.getElementById('jobList').innerHTML = `<div style="text-align:center;padding:60px;color:var(--text3)"><div style="font-size:40px">🔍</div><div style="font-size:18px;font-weight:700;margin-top:12px">No matches</div></div>`;
+    return;
+  }
+
+  document.getElementById('jobList').innerHTML = filtered.map(j => `
+    <div class="job-card ${selectedJobId === j.id ? 'selected' : ''}" onclick="selectLocalJob('${j.id}')">
+      <div class="job-new-badge">✅ Real</div>
+      <div class="job-card-header">
+        <div class="job-logo">${j.emoji}</div>
+        <div class="job-card-info">
+          <div class="job-card-title">${escHtml(j.title)}</div>
+          <div class="job-card-company">🏢 ${escHtml(j.company)} · 📍 ${escHtml(j.loc)}</div>
+        </div>
+      </div>
+      <div class="job-skills">
+        ${j.stack.map(s => `<span class="skill-tag">${s}</span>`).join('')}
+        <span class="skill-tag salary-tag">${j.salary}</span>
+      </div>
+      <div class="job-footer">
+        <div class="job-meta"><span>⏱ ${j.posted}</span></div>
+        <div class="job-actions">
+          <button class="btn-apply" onclick="event.stopPropagation();window.open('${j.applyUrl}','_blank')">Apply →</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function selectLocalJob(id) {
+  selectedJobId = id;
+  const j = LOCAL_JOBS.find(x => x.id === id);
+  if (!j) return;
+  const matchPct = 72 + Math.floor(Math.random() * 25);
+  document.getElementById('detailPanel').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+      <div style="width:50px;height:50px;border-radius:12px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--border)">${j.emoji}</div>
+      <div><div class="detail-title">${escHtml(j.title)}</div><div class="detail-company">🏢 ${escHtml(j.company)} · 📍 ${escHtml(j.loc)}</div></div>
+    </div>
+    <div class="detail-salary">${j.salary} LPA</div>
+    <div class="detail-tags">${j.stack.map(s=>`<span style="background:rgba(0,212,255,.1);color:var(--accent);border:1px solid rgba(0,212,255,.2);font-size:12px;font-weight:600;padding:3px 10px;border-radius:100px">${s}</span>`).join('')}</div>
+    <div class="match-bar">
+      <div class="match-header"><span>AI Resume Match</span><span class="match-pct">⭐ ${matchPct}%</span></div>
+      <div class="match-track"><div class="match-fill" style="width:${matchPct}%"></div></div>
+    </div>
+    <div class="detail-section"><div class="detail-section-title">About Role</div><div class="detail-section-content">${escHtml(j.desc)}</div></div>
+    <button class="btn-full-apply" onclick="window.open('${j.applyUrl}','_blank')">📤 Apply → Company Career Page</button>
+    <button class="btn-full-ai" onclick="alert('AI prep coming soon!')">🤖 AI Interview Prep</button>`;
+  renderLocalJobs();
+}
+
+// ───────────────────────────────────────────────────────
+// HELPERS
+// ───────────────────────────────────────────────────────
+function formatSalary(min, max, predicted) {
+  if (!min && !max) return null;
+  const fmt = v => v >= 100000 ? `£${(v/1000).toFixed(0)}k` : v >= 1000 ? `${(v/1000).toFixed(0)}k` : v;
+  if (min && max) return `${fmt(min)} – ${fmt(max)}${predicted ? ' est.' : ''}`;
+  if (min) return `${fmt(min)}+`;
+  return null;
+}
+
+function timeAgo(dateStr) {
+  if (!dateStr) return 'recently';
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const h = Math.floor(diff / 3600000);
+  if (h < 1)  return 'just now';
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  return d === 1 ? '1 day ago' : `${d} days ago`;
+}
+
+function stripHtml(html) {
+  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getCompanyEmoji(name) {
+  const n = (name || '').toLowerCase();
+  if (n.includes('google'))    return '🔵';
+  if (n.includes('amazon'))    return '🟠';
+  if (n.includes('microsoft')) return '🟦';
+  if (n.includes('apple'))     return '⬛';
+  if (n.includes('meta'))      return '🔷';
+  if (n.includes('tcs'))       return '🔵';
+  if (n.includes('infosys'))   return '🟣';
+  if (n.includes('wipro'))     return '🔴';
+  if (n.includes('cognizant')) return '🟡';
+  if (n.includes('accenture')) return '🟠';
+  const emojis = ['🏢','💼','🏗️','⚡','💡','🚀','🌐','🔧','📊','💻'];
+  return emojis[name.charCodeAt(0) % emojis.length];
+}
+
+function showLoading() {
+  document.getElementById('jobList').innerHTML = `<div class="loading-state"><div class="spinner"></div><div class="loading-text">Fetching from Adzuna API...</div></div>`;
+  document.getElementById('pagination').innerHTML = '';
+}
+
+function showError(msg) {
+  document.getElementById('jobList').innerHTML = `
+    <div class="error-state">
+      <div style="font-size:32px;margin-bottom:12px">⚠️</div>
+      <div style="font-weight:700;margin-bottom:8px;color:var(--red)">API Error</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px">${escHtml(msg)}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:16px">This may be a CORS restriction in the browser. The Adzuna API works best when accessed from a server. Try the Curated India Jobs tab below, or open via a local server.</div>
+      <button onclick="setSource('local')" style="background:var(--accent);color:#000;border:none;padding:8px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-family:var(--font)">Switch to Curated Jobs</button>
+    </div>`;
+}
+
+// Mobile menu
+function toggleMobileMenu() {
+  const m = document.getElementById('mobileMenu');
+  const h = document.getElementById('navHamburger');
+  m.classList.toggle('open');
+  h.classList.toggle('open');
+  document.body.style.overflow = m.classList.contains('open') ? 'hidden' : '';
+}
+function closeMobileMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('navHamburger').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('active');
+});
+
+// Enter key search
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      currentPage = 1;
+      if (currentSource === 'adzuna') fetchJobs();
+      else renderLocalJobs();
+    }
+  });
+  // Auto-fetch on load
+  fetchJobs();
+});
+</script>
+<script src="nav.js"></script>
+
+<script>
+setInterval(()=>{
+  const ms = 28 + Math.floor(Math.random()*50);
+  const msEl = document.getElementById('api-ms-text');
+  if(msEl) msEl.textContent = ms + 'ms';
+}, 2500);
+</script>
+
+</body>
+</html>

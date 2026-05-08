@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Java Programming — CareerOS</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.page-hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:36px 20px 28px}
+.page-hero-inner{max-width:1280px;margin:0 auto}
+.page-hero h1{font-family:var(--display);font-size:clamp(24px,3.5vw,36px);font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.page-hero p{font-size:14px;color:var(--text2);max-width:600px;line-height:1.6}
+.page-hero-meta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.topic-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 6px 24px rgba(46,160,67,.1);text-decoration:none}
+.tc-head{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start}
+.tc-icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.tc-name{font-size:14.5px;font-weight:700;margin-bottom:3px}
+.tc-meta{font-size:11.5px;color:var(--text2)}
+.tc-prog{margin:0 18px 4px}
+.tc-prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px}
+.tc-foot{padding:10px 18px;background:var(--bg3);display:flex;gap:7px;border-top:1px solid var(--border)}
+.tc-btn{flex:1;padding:6px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font);border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s}
+.tc-btn:hover,.tc-btn.p{border-color:var(--green2);color:var(--green2);background:rgba(46,160,67,.06)}
+.tc-btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.topic-mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mini-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-decoration:none;color:var(--text);display:flex;align-items:flex-start;gap:12px;transition:all .2s}
+.mini-card:hover{border-color:var(--green);background:rgba(46,160,67,.03);text-decoration:none}
+.mini-icon{font-size:22px;flex-shrink:0}
+.mini-name{font-size:13.5px;font-weight:700;margin-bottom:3px}
+.mini-meta{font-size:11.5px;color:var(--text2);line-height:1.4}
+.code-snippet{background:#0d1117;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:14px}
+.code-header{background:var(--bg3);padding:9px 14px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.code-header span{font-weight:600;color:var(--green2)}
+.code-body{padding:16px;font-family:var(--mono);font-size:13px;line-height:1.7;color:#e6edf3;overflow-x:auto;white-space:pre}
+.kw{color:#ff7b72}.str{color:#a5d6ff}.cm{color:#8b949e}.fn{color:#d2a8ff}.num{color:#79c0ff}.cls{color:#ffa657}
+@media(max-width:768px){.topic-grid,.topic-mini-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" class="active">Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">AI Chat →</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobileMenu()">Home</a><a href="learn.html" onclick="closeMobileMenu()">DSA</a><a href="aptitude.html" onclick="closeMobileMenu()">Aptitude</a><a href="coding.html" onclick="closeMobileMenu()">Coding</a><a href="java.html" class="active" onclick="closeMobileMenu()">Java</a><a href="springboot.html" onclick="closeMobileMenu()">Spring Boot</a><a href="frontend.html" onclick="closeMobileMenu()">Frontend</a><a href="aws.html" onclick="closeMobileMenu()">AWS & Cloud</a><a href="systemdesign.html" onclick="closeMobileMenu()">System Design</a><a href="companies.html" onclick="closeMobileMenu()">Companies</a><a href="roadmaps.html" onclick="closeMobileMenu()">Roadmaps</a><a href="certifications.html" onclick="closeMobileMenu()">Certifications</a><a href="interview.html" onclick="closeMobileMenu()">Interview</a><a href="jobs.html" onclick="closeMobileMenu()">Jobs</a><a href="resume.html" onclick="closeMobileMenu()">Resume</a><a href="chatbot.html" onclick="closeMobileMenu()">AI Chat</a><a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">AI Chat →</a></div>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <h1>☕ Java Programming</h1>
+    <p>Master Java from basics to advanced — OOPs, Collections, Multithreading, Streams, and Interview-ready concepts.</p>
+    <div class="page-hero-meta">
+      <span class="badge badge-green">8 Modules</span>
+      <span class="badge badge-blue">240+ Examples</span>
+      <span class="badge badge-purple">Interview Ready</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Core Java Modules</div></div>
+  <div class="topic-grid">
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(240,136,62,.12)">🧱</div><div><div class="tc-name">Java Basics & Syntax</div><div class="tc-meta">Data types · Variables · Operators · Control flow · Arrays</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>60%</span></div><div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(31,111,235,.12)">🧩</div><div><div class="tc-name">OOPs — Object Oriented</div><div class="tc-meta">Classes · Inheritance · Polymorphism · Encapsulation · Abstraction</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>45%</span></div><div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(46,160,67,.12)">📦</div><div><div class="tc-name">Collections Framework</div><div class="tc-meta">List · Set · Map · Queue · Iterator · Comparable</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>30%</span></div><div class="progress-bar"><div class="progress-fill" style="width:30%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(139,92,246,.12)">🔀</div><div><div class="tc-name">Multithreading & Concurrency</div><div class="tc-meta">Thread · Runnable · synchronized · Executor · wait/notify</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>20%</span></div><div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(227,179,65,.12)">🌊</div><div><div class="tc-name">Java 8+ — Streams & Lambdas</div><div class="tc-meta">Lambda · Stream API · Optional · Method reference · Functional</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>25%</span></div><div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(248,81,73,.12)">⚠️</div><div><div class="tc-name">Exception Handling</div><div class="tc-meta">try-catch · throws · custom exceptions · finally · checked vs unchecked</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>50%</span></div><div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(121,192,255,.12)">📁</div><div><div class="tc-name">File I/O & Serialization</div><div class="tc-meta">File · BufferedReader · InputStream · Serializable · NIO</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>15%</span></div><div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Notes</button><button class="tc-btn p">💻 Practice</button></div>
+    </a>
+    <a href="chatbot.html" class="topic-card">
+      <div class="tc-head"><div class="tc-icon" style="background:rgba(46,160,67,.12)">🎯</div><div><div class="tc-name">Java Interview Questions</div><div class="tc-meta">Top 100 Java interview Qs · String pool · JVM · GC · Design patterns</div></div></div>
+      <div class="tc-prog"><div class="tc-prog-lbl"><span>Progress</span><span>10%</span></div><div class="progress-bar"><div class="progress-fill" style="width:10%"></div></div></div>
+      <div class="tc-foot"><button class="tc-btn">📖 Read</button><button class="tc-btn p">🎯 Mock Test</button></div>
+    </a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Quick Reference — Code Snippets</div></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px">
+    <div class="code-snippet">
+      <div class="code-header"><span>OOPs — Inheritance Example</span><span style="font-size:11px">Java</span></div>
+      <div class="code-body"><span class="kw">class</span> <span class="cls">Animal</span> {
+  <span class="kw">protected</span> <span class="cls">String</span> name;
+  <span class="kw">void</span> <span class="fn">speak</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"..."</span>); }
+}
+
+<span class="kw">class</span> <span class="cls">Dog</span> <span class="kw">extends</span> <span class="cls">Animal</span> {
+  <span class="kw">@Override</span>
+  <span class="kw">void</span> <span class="fn">speak</span>() { <span class="cls">System</span>.out.<span class="fn">println</span>(<span class="str">"Woof!"</span>); }
+}</div>
+    </div>
+    <div class="code-snippet">
+      <div class="code-header"><span>Streams API — Java 8</span><span style="font-size:11px">Java</span></div>
+      <div class="code-body"><span class="cls">List</span>&lt;<span class="cls">Integer</span>&gt; nums = <span class="cls">Arrays</span>.<span class="fn">asList</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>);
+
+<span class="kw">int</span> sum = nums.<span class="fn">stream</span>()
+  .<span class="fn">filter</span>(n -&gt; n % <span class="num">2</span> == <span class="num">0</span>)
+  .<span class="fn">mapToInt</span>(<span class="cls">Integer</span>::intValue)
+  .<span class="fn">sum</span>();
+<span class="cm">// sum = 6 (2 + 4)</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>Java Interview Topics</div></div>
+  <div class="topic-mini-grid">
+    <a href="chatbot.html" class="mini-card"><div class="mini-icon">❓</div><div><div class="mini-name">String vs StringBuilder</div><div class="mini-meta">Immutability · String pool · Performance comparison</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div class="mini-icon">🗑️</div><div><div class="mini-name">JVM & Garbage Collection</div><div class="mini-meta">Heap · Stack · GC algorithms · Memory leaks</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div class="mini-icon">🔒</div><div><div class="mini-name">Synchronized & Volatile</div><div class="mini-meta">Thread safety · Race conditions · happens-before</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div class="mini-icon">📋</div><div><div class="mini-name">Abstract vs Interface</div><div class="mini-meta">When to use each · Default methods · Marker interfaces</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div class="mini-icon">🔢</div><div><div class="mini-name">== vs .equals() vs hashCode</div><div class="mini-meta">Reference vs value equality · Contract rules</div></div></a>
+    <a href="chatbot.html" class="mini-card"><div class="mini-icon">🎭</div><div><div class="mini-name">Design Patterns in Java</div><div class="mini-meta">Singleton · Factory · Observer · Builder · Strategy</div></div></a>
+  </div>
+</div>
+
+<div class="section">
+  <div class="card" style="background:linear-gradient(135deg,rgba(240,136,62,.06),rgba(46,160,67,.06));border-color:rgba(240,136,62,.2);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px">
+    <div><div style="font-size:18px;font-weight:800;margin-bottom:6px">🤖 Ask AI about Java</div><div style="font-size:13.5px;color:var(--text2)">Get instant explanations, code examples, and interview tips for any Java topic.</div></div>
+    <a href="chatbot.html" class="btn btn-green btn-lg" style="flex-shrink:0">Chat with AI →</a>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:18px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>All-in-one placement platform.</p></div>
+    <div class="footer-links"><h4>Modules</h4><ul><li><a href="java.html">Java</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="aws.html">AWS & Cloud</a></li><li><a href="frontend.html">Frontend</a></li></ul></div>
+    <div class="footer-links"><h4>Practice</h4><ul><li><a href="coding.html">Coding</a></li><li><a href="aptitude.html">Aptitude</a></li><li><a href="interview.html">Interview</a></li></ul></div>
+    <div class="footer-links"><h4>Career</h4><ul><li><a href="jobs.html">Jobs</a></li><li><a href="resume.html">Resume</a></li><li><a href="chatbot.html">AI Chat</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 CareerOS 🚀</span><span>Built for Indian engineers</span></div>
+</footer>
+<script src="nav.js"></script>
+</body>
+</html>

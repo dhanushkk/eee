@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Certifications — CareerOS</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.page-hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:36px 20px 28px}
+.page-hero-inner{max-width:1280px;margin:0 auto}
+.page-hero h1{font-family:var(--display);font-size:clamp(24px,3.5vw,36px);font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+.page-hero p{font-size:14px;color:var(--text2);max-width:600px;line-height:1.6}
+.page-hero-meta{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+
+.topic-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.topic-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.topic-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 6px 24px rgba(46,160,67,.1);text-decoration:none}
+.tc-head{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start}
+.tc-icon{width:42px;height:42px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px}
+.tc-name{font-size:14.5px;font-weight:700;margin-bottom:3px}.tc-meta{font-size:11.5px;color:var(--text2)}
+.tc-prog{margin:0 18px 4px}.tc-prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:4px}
+.tc-foot{padding:10px 18px;background:var(--bg3);display:flex;gap:7px;border-top:1px solid var(--border)}
+.tc-btn{flex:1;padding:6px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:var(--font);border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s}
+.tc-btn:hover,.tc-btn.p{border-color:var(--green2);color:var(--green2);background:rgba(46,160,67,.06)}
+.tc-btn.p{background:var(--green);border-color:var(--green);color:#fff}
+.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mini-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;text-decoration:none;color:var(--text);display:flex;gap:12px;transition:all .2s;align-items:flex-start}
+.mini-card:hover{border-color:var(--green);text-decoration:none;transform:translateY(-1px)}
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.co-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:10px;transition:all .2s}
+.co-card:hover{border-color:var(--blue2);transform:translateY(-2px);text-decoration:none}
+.rm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.rm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-decoration:none;color:var(--text);display:block;transition:all .2s;position:relative;overflow:hidden}
+.rm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.rm-card:hover{transform:translateY(-2px);text-decoration:none}
+.rm-g::before,.rm-g:hover{background:var(--green);border-color:var(--green)}
+.rm-b::before{background:var(--blue2)}.rm-b:hover{border-color:var(--blue2)}
+.rm-p::before{background:var(--purple)}.rm-p:hover{border-color:var(--purple)}
+.rm-o::before{background:var(--orange)}.rm-o:hover{border-color:var(--orange)}
+.rm-r::before{background:var(--red)}.rm-r:hover{border-color:var(--red)}
+.rm-icon{font-size:28px;margin-bottom:10px}.rm-name{font-size:15px;font-weight:700;margin-bottom:4px}
+.rm-desc{font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.rm-steps{display:flex;flex-direction:column;gap:4px}
+.rm-step{font-size:11.5px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.rm-step::before{content:'rarr';color:var(--green2);font-weight:700;flex-shrink:0}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cert-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:flex;gap:12px;transition:all .2s}
+.cert-card:hover{border-color:var(--gold);transform:translateY(-1px);text-decoration:none}
+.iv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.iv-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;text-decoration:none;color:var(--text);display:block;transition:all .2s}
+.iv-card:hover{border-color:var(--purple);transform:translateY(-1px);text-decoration:none}
+.step-timeline{display:flex;flex-direction:column}
+.step-item{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--border)}
+.step-item:last-child{border-bottom:none}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-name{font-size:15px;font-weight:700;margin-bottom:4px}.step-desc{font-size:13px;color:var(--text2);line-height:1.5}
+.cta-card{background:linear-gradient(135deg,rgba(46,160,67,.06),rgba(31,111,235,.06));border:1px solid rgba(46,160,67,.2);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:24px}
+@media(max-width:768px){.topic-grid,.mini-grid,.co-grid,.rm-grid,.cert-grid,.iv-grid{grid-template-columns:1fr}.cta-card{flex-direction:column}}
+
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" >&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="chatbot.html" class="nav-btn">AI Chat →</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu"><a href="index.html" onclick="closeMobileMenu()">Home</a><a href="learn.html" onclick="closeMobileMenu()">DSA</a><a href="aptitude.html" onclick="closeMobileMenu()">Aptitude</a><a href="coding.html" onclick="closeMobileMenu()">Coding</a><a href="java.html" onclick="closeMobileMenu()">Java</a><a href="springboot.html" onclick="closeMobileMenu()">Spring Boot</a><a href="frontend.html" onclick="closeMobileMenu()">Frontend</a><a href="aws.html" onclick="closeMobileMenu()">AWS & Cloud</a><a href="systemdesign.html" onclick="closeMobileMenu()">System Design</a><a href="companies.html" onclick="closeMobileMenu()">Companies</a><a href="roadmaps.html" onclick="closeMobileMenu()">Roadmaps</a><a href="certifications.html" class="active" onclick="closeMobileMenu()">Certifications</a><a href="interview.html" onclick="closeMobileMenu()">Interview</a><a href="jobs.html" onclick="closeMobileMenu()">Jobs</a><a href="resume.html" onclick="closeMobileMenu()">Resume</a><a href="chatbot.html" onclick="closeMobileMenu()">AI Chat</a><a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">AI Chat →</a></div>
+
+<div class="page-hero"><div class="page-hero-inner">
+  <h1>&#127942; Certifications</h1>
+  <p>Industry-recognized certifications that supercharge your resume, salary, and career growth.</p>
+  <div class="page-hero-meta"><span class="badge badge-gold">Resume Booster</span><span class="badge badge-green">Free &amp; Paid</span><span class="badge badge-blue">All Levels</span></div>
+</div></div>
+<div class="page-wrap">
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Cloud Certifications</div></div>
+  <div class="cert-grid"><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#9729;&#65039;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">AWS Cloud Practitioner CLF-C02</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Amazon Web Services &middot; ~$100 &middot; 90 min exam</div>
+        <span class="badge badge-gold">&#11088; Beginner Friendly</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#9729;&#65039;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">AWS Solutions Architect SAA-C03</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">AWS &middot; High demand &middot; $300 avg salary bump</div>
+        <span class="badge badge-orange">&#128293; High ROI</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#9729;&#65039;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">AWS Developer Associate DVA-C02</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">API Gateway &middot; Lambda &middot; DynamoDB &middot; CI/CD</div>
+        <span class="badge badge-blue">&#128296; Developer Path</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128309;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">Azure Fundamentals AZ-900</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Microsoft &middot; Free learning path &middot; Entry level</div>
+        <span class="badge badge-gold">&#11088; Beginner Friendly</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128309;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">Azure Developer AZ-204</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Functions &middot; Cosmos DB &middot; Service Bus</div>
+        <span class="badge badge-blue">&#128296; Developer Path</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128993;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">GCP Associate Cloud Engineer</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Google Cloud &middot; Compute &middot; GKE &middot; BigQuery</div>
+        <span class="badge badge-green">&#9989; Recommended</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128051;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">CKA — Kubernetes Admin</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">CNCF &middot; Linux Foundation &middot; DevOps must-have</div>
+        <span class="badge badge-red">&#127919; Advanced</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#9854;&#65039;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">HashiCorp Terraform Associate</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">IaC &middot; Modules &middot; State management</div>
+        <span class="badge badge-purple">&#127959; DevOps Path</span>
+      </div>
+    </a></div>
+</div>
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Programming &amp; CS Certifications</div></div>
+  <div class="cert-grid"><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#127807;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">Spring Professional Certification</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">VMware &middot; Java developers &middot; Spring ecosystem</div>
+        <span class="badge badge-orange">&#128293; Java Must-Have</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#129303;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">HuggingFace ML Course</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">NLP &middot; Transformers &middot; LLMs &middot; Completely free</div>
+        <span class="badge badge-green">&#9989; Free</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128202;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">Google Data Analytics</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Coursera &middot; Python &middot; SQL &middot; Tableau &middot; 6 months</div>
+        <span class="badge badge-gold">&#11088; Beginner Friendly</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128274;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">CompTIA Security+ SY0-701</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Cybersecurity baseline &middot; DoD approved</div>
+        <span class="badge badge-blue">&#128737; Industry Standard</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128274;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">CEH — Certified Ethical Hacker</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">EC-Council &middot; Pen testing &middot; Offensive security</div>
+        <span class="badge badge-red">&#127919; Advanced</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#9749;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">Oracle Java SE Programmer OCP</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Java official cert &middot; Interview proof</div>
+        <span class="badge badge-orange">&#9749; Java Path</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#129302;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">TensorFlow Developer Certificate</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Google &middot; ML &middot; Deep Learning &middot; CNNs</div>
+        <span class="badge badge-green">&#9989; AI/ML Path</span>
+      </div>
+    </a><a href="chatbot.html" class="cert-card">
+      <div style="font-size:28px;flex-shrink:0">&#128241;</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:3px">Google Associate Android Developer</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:5px">Kotlin &middot; Jetpack &middot; Android Studio</div>
+        <span class="badge badge-blue">&#128241; Android Path</span>
+      </div>
+    </a></div>
+</div>
+<div class="section"><div class="section-head"><div class="section-title"><span class="dot"></span>Free Certifications (No Cost)</div></div>
+  <div class="mini-grid"><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128115;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Google Digital Garage — Digital Marketing</div><div style="font-size:11.5px;color:var(--text2)">26 modules &middot; Recognised certificate &middot; 100% free</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128115;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">HuggingFace NLP Course</div><div style="font-size:11.5px;color:var(--text2)">LLMs &middot; Fine-tuning &middot; Transformers &middot; Community badge</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128115;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Meta Front-End Developer Certificate</div><div style="font-size:11.5px;color:var(--text2)">Coursera &middot; React &middot; HTML &middot; CSS &middot; Meta-issued</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128115;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">IBM Data Science Professional</div><div style="font-size:11.5px;color:var(--text2)">Coursera &middot; Python &middot; SQL &middot; ML &middot; 10 courses</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128115;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Microsoft Learn — Azure Fundamentals</div><div style="font-size:11.5px;color:var(--text2)">Self-paced &middot; Free &middot; Prepares for AZ-900</div></div></a><a href="chatbot.html" class="mini-card"><div style="font-size:22px;flex-shrink:0">&#128115;</div><div><div style="font-size:13.5px;font-weight:700;margin-bottom:3px">Kaggle ML Courses</div><div style="font-size:11.5px;color:var(--text2)">Python &middot; Pandas &middot; ML &middot; Deep Learning &middot; Free</div></div></a></div>
+</div>
+<div class="section"><div class="cta-card"><div><div style="font-size:18px;font-weight:800;margin-bottom:6px">&#129302; Ask AI &mdash; Which Cert Should I Do?</div><div style="font-size:13.5px;color:var(--text2)">Tell the AI your current skills and career goal &mdash; get a personalised certification roadmap.</div></div><a href="chatbot.html" class="btn btn-green btn-lg" style="flex-shrink:0">Chat with AI &rarr;</a></div></div>
+</div>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:18px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>All-in-one placement platform.</p></div>
+    <div class="footer-links"><h4>Modules</h4><ul><li><a href="java.html">Java</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="aws.html">AWS & Cloud</a></li><li><a href="frontend.html">Frontend</a></li></ul></div>
+    <div class="footer-links"><h4>Practice</h4><ul><li><a href="coding.html">Coding</a></li><li><a href="aptitude.html">Aptitude</a></li><li><a href="interview.html">Interview</a></li></ul></div>
+    <div class="footer-links"><h4>Career</h4><ul><li><a href="jobs.html">Jobs</a></li><li><a href="resume.html">Resume</a></li><li><a href="chatbot.html">AI Chat</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 CareerOS 🚀</span><span>Built for Indian engineers</span></div>
+</footer>
+<script src="nav.js"></script>
+</body>
+</html>

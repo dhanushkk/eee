@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CareerOS — Java Backend Architecture</title>
+<script src="auth-guard.js"></script>
+<link rel="stylesheet" href="style.css"/>
+<style>
+.page-hero{background:var(--bg2);border-bottom:1px solid var(--border);padding:32px 20px 24px}
+.arch-grid{display:grid;grid-template-columns:280px 1fr;gap:20px}
+.file-tree{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;position:sticky;top:76px;max-height:calc(100vh - 100px);overflow-y:auto}
+.file-tree::-webkit-scrollbar{width:3px}
+.file-tree::-webkit-scrollbar-thumb{background:var(--border2)}
+.tree-head{background:var(--bg3);padding:11px 14px;border-bottom:1px solid var(--border);font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.tree-body{padding:10px 6px;font-family:var(--mono);font-size:12px;line-height:1.9}
+.tree-folder{color:var(--gold);cursor:pointer;padding:1px 8px;border-radius:4px;display:flex;align-items:center;gap:5px}
+.tree-folder:hover{background:var(--bg3)}
+.tree-file{color:var(--text2);padding:1px 8px 1px 24px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .15s}
+.tree-file:hover,.tree-file.active{background:rgba(46,160,67,.1);color:var(--green2)}
+.tree-file .java-icon{color:#f0883e;font-size:10px;flex-shrink:0}
+.tree-file .xml-icon{color:#79c0ff;font-size:10px;flex-shrink:0}
+.tree-file .yml-icon{color:#3fb950;font-size:10px;flex-shrink:0}
+.indent-1{padding-left:16px}
+.indent-2{padding-left:28px}
+.indent-3{padding-left:40px}
+.code-panel{display:flex;flex-direction:column;gap:16px}
+.code-box{background:#0d1117;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.code-box-head{background:#161b22;padding:10px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.code-box-head .fname{font-family:var(--mono);color:var(--green2);font-weight:600}
+.code-box-head .flang{color:var(--text3)}
+.code-pre{padding:18px;font-family:var(--mono);font-size:12.5px;line-height:1.8;overflow-x:auto;color:#e6edf3;white-space:pre}
+.code-pre .kw{color:#ff7b72}
+.code-pre .ann{color:#ffa657}
+.code-pre .str{color:#a5d6ff}
+.code-pre .cm{color:#8b949e;font-style:italic}
+.code-pre .fn{color:#d2a8ff}
+.code-pre .cls{color:#ffa657}
+.code-pre .num{color:#79c0ff}
+.code-pre .pkg{color:#8b949e}
+.db-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.db-table{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.db-table-head{background:var(--bg3);padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px}
+.db-col{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);font-size:12px;font-family:var(--mono)}
+.db-col:last-child{border-bottom:none}
+.col-key{font-size:10px;padding:1px 5px;border-radius:3px;flex-shrink:0}
+.pk{background:rgba(227,179,65,.2);color:var(--gold);border:1px solid rgba(227,179,65,.3)}
+.fk{background:rgba(31,111,235,.2);color:var(--blue2);border:1px solid rgba(31,111,235,.3)}
+.col-name{color:var(--text2);flex:1}
+.col-type{color:var(--purple);font-size:11.5px;flex-shrink:0}
+.col-nn{font-size:10px;color:var(--green2)}
+@media(max-width:900px){.arch-grid{grid-template-columns:1fr}.file-tree{position:static;max-height:300px}}
+@media(max-width:600px){.db-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo"><div class="logo-icon">C</div><span class="logo-text">Career<span>OS</span></span></a>
+    <div class="nav-links" style="gap:0">
+    <a href="index.html" >Home</a><a href="learn.html" >DSA</a><a href="aptitude.html" >Aptitude</a><a href="coding.html" >Coding</a><a href="genai.html" >GenAI 🤖</a><a href="java.html" >Java</a><a href="springboot.html" >Spring Boot</a><a href="frontend.html" >Frontend</a><a href="aws.html" >AWS</a><a href="systemdesign.html" >System Design</a><a href="companies.html" >Companies</a><a href="jobs.html" >Jobs</a><a href="resume.html" >Resume</a><a href="backend.html" class="active">&#9749; Architecture</a><a href="api-status.html" >API Status</a><a href="chatbot.html" >AI Chat</a>
+  </div>
+  <div class="nav-right"><a href="api-status.html" class="nav-btn">API Status &rarr;</a><button class="nav-btn outline nav-cta">Sign In</button></div>
+  <button class="nav-hamburger" id="navHamburger" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="closeMobileMenu()">Home</a>
+  <a href="backend.html" class="active" onclick="closeMobileMenu()">Architecture</a>
+  <a href="api-status.html" onclick="closeMobileMenu()">API Status</a>
+  <a href="chatbot.html" class="mob-cta" onclick="closeMobileMenu()">AI Chat</a>
+</div>
+
+<div class="page-hero">
+  <div style="max-width:1280px;margin:0 auto">
+    <h1 style="font-family:var(--display);font-size:26px;font-weight:800;margin-bottom:6px">&#9749; Java Backend — Project Architecture</h1>
+    <p style="font-size:13.5px;color:var(--text2)">Full-stack CareerOS · Spring Boot 3.2.4 · Java 21 · MySQL 8 · Layered Architecture · REST API · JWT Security</p>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <span class="badge badge-green">Spring Boot 3.2.4</span>
+      <span class="badge badge-orange">Java 21</span>
+      <span class="badge badge-blue">MySQL 8.0</span>
+      <span class="badge badge-purple">JWT Auth</span>
+      <span class="badge badge-gray">Hibernate / JPA</span>
+      <span class="badge badge-gray">Maven</span>
+    </div>
+  </div>
+</div>
+
+<div class="page-wrap">
+<div class="arch-grid">
+
+<!-- FILE TREE -->
+<div class="file-tree">
+  <div class="tree-head">&#128193; careeros-backend</div>
+  <div class="tree-body">
+    <div class="tree-folder">&#128193; src/main/java/com/careeros</div>
+    <div class="indent-1">
+      <div class="tree-folder">&#128193; config</div>
+      <div class="indent-1">
+        <div class="tree-file active" onclick="showFile('securityConfig')"><span class="java-icon">&#9749;</span>SecurityConfig.java</div>
+        <div class="tree-file" onclick="showFile('corsConfig')"><span class="java-icon">&#9749;</span>CorsConfig.java</div>
+        <div class="tree-file" onclick="showFile('swaggerConfig')"><span class="java-icon">&#9749;</span>SwaggerConfig.java</div>
+      </div>
+      <div class="tree-folder">&#128193; controller</div>
+      <div class="indent-1">
+        <div class="tree-file" onclick="showFile('jobController')"><span class="java-icon">&#9749;</span>JobController.java</div>
+        <div class="tree-file" onclick="showFile('authController')"><span class="java-icon">&#9749;</span>AuthController.java</div>
+        <div class="tree-file" onclick="showFile('userController')"><span class="java-icon">&#9749;</span>UserController.java</div>
+        <div class="tree-file" onclick="showFile('aptitudeController')"><span class="java-icon">&#9749;</span>AptitudeController.java</div>
+        <div class="tree-file" onclick="showFile('codingController')"><span class="java-icon">&#9749;</span>CodingController.java</div>
+        <div class="tree-file" onclick="showFile('aiChatController')"><span class="java-icon">&#9749;</span>AiChatController.java</div>
+        <div class="tree-file" onclick="showFile('resumeController')"><span class="java-icon">&#9749;</span>ResumeController.java</div>
+      </div>
+      <div class="tree-folder">&#128193; service</div>
+      <div class="indent-1">
+        <div class="tree-file"><span class="java-icon">&#9749;</span>JobService.java</div>
+        <div class="tree-file" onclick="showFile('jobServiceImpl')"><span class="java-icon">&#9749;</span>JobServiceImpl.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>UserService.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>UserServiceImpl.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>AiChatService.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>AiChatServiceImpl.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>ResumeService.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>ResumeServiceImpl.java</div>
+      </div>
+      <div class="tree-folder">&#128193; repository</div>
+      <div class="indent-1">
+        <div class="tree-file" onclick="showFile('jobRepository')"><span class="java-icon">&#9749;</span>JobRepository.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>UserRepository.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>ResumeRepository.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>AptitudeRepository.java</div>
+      </div>
+      <div class="tree-folder">&#128193; model / entity</div>
+      <div class="indent-1">
+        <div class="tree-file" onclick="showFile('userEntity')"><span class="java-icon">&#9749;</span>User.java</div>
+        <div class="tree-file" onclick="showFile('jobEntity')"><span class="java-icon">&#9749;</span>Job.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>Resume.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>AptitudeQuestion.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>CodingProblem.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>ChatHistory.java</div>
+      </div>
+      <div class="tree-folder">&#128193; dto</div>
+      <div class="indent-1">
+        <div class="tree-file"><span class="java-icon">&#9749;</span>LoginRequest.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>RegisterRequest.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>JwtResponse.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>JobDTO.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>ApiResponse.java</div>
+      </div>
+      <div class="tree-folder">&#128193; security</div>
+      <div class="indent-1">
+        <div class="tree-file" onclick="showFile('jwtUtil')"><span class="java-icon">&#9749;</span>JwtUtil.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>JwtAuthFilter.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>UserDetailsServiceImpl.java</div>
+      </div>
+      <div class="tree-folder">&#128193; exception</div>
+      <div class="indent-1">
+        <div class="tree-file"><span class="java-icon">&#9749;</span>GlobalExceptionHandler.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>ResourceNotFoundException.java</div>
+        <div class="tree-file"><span class="java-icon">&#9749;</span>UnauthorizedException.java</div>
+      </div>
+      <div class="tree-file" onclick="showFile('mainApp')"><span class="java-icon">&#9749;</span>CareerOsApplication.java</div>
+    </div>
+    <div class="tree-folder" style="margin-top:4px">&#128193; src/main/resources</div>
+    <div class="indent-1">
+      <div class="tree-file"><span class="yml-icon">&#128196;</span>application.properties</div>
+      <div class="tree-file"><span class="xml-icon">&#128196;</span>schema.sql</div>
+    </div>
+    <div class="tree-folder" style="margin-top:4px">&#128193; src/test/java</div>
+    <div class="indent-1">
+      <div class="tree-file"><span class="java-icon">&#9749;</span>JobControllerTest.java</div>
+      <div class="tree-file"><span class="java-icon">&#9749;</span>AuthControllerTest.java</div>
+      <div class="tree-file"><span class="java-icon">&#9749;</span>JobServiceImplTest.java</div>
+    </div>
+    <div class="tree-file" style="margin-top:4px"><span class="xml-icon">&#128196;</span>pom.xml</div>
+    <div class="tree-file"><span class="yml-icon">&#128196;</span>Dockerfile</div>
+    <div class="tree-file"><span class="yml-icon">&#128196;</span>docker-compose.yml</div>
+  </div>
+</div>
+
+<!-- CODE VIEWER -->
+<div class="code-panel" id="codePanel">
+
+  <!-- SecurityConfig -->
+  <div class="code-box" id="file-securityConfig">
+    <div class="code-box-head"><span class="fname">SecurityConfig.java</span><span class="flang">Java · Spring Security</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros.config;</span>
+
+<span class="kw">import</span> org.springframework.context.annotation.Bean;
+<span class="kw">import</span> org.springframework.context.annotation.Configuration;
+<span class="kw">import</span> org.springframework.security.authentication.AuthenticationManager;
+<span class="kw">import</span> org.springframework.security.config.annotation.web.builders.HttpSecurity;
+<span class="kw">import</span> org.springframework.security.config.http.SessionCreationPolicy;
+<span class="kw">import</span> org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+<span class="kw">import</span> com.careeros.security.JwtAuthFilter;
+
+<span class="ann">@Configuration</span>
+<span class="ann">@EnableWebSecurity</span>
+<span class="kw">public class</span> <span class="cls">SecurityConfig</span> {
+
+    <span class="ann">@Autowired</span>
+    <span class="kw">private</span> <span class="cls">JwtAuthFilter</span> jwtAuthFilter;
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">SecurityFilterChain</span> <span class="fn">filterChain</span>(<span class="cls">HttpSecurity</span> http) <span class="kw">throws</span> <span class="cls">Exception</span> {
+        http
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(<span class="cls">SessionCreationPolicy</span>.STATELESS))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(<span class="str">"/api/v1/auth/**"</span>).permitAll()
+                .requestMatchers(<span class="str">"/actuator/health"</span>).permitAll()
+                .requestMatchers(<span class="str">"/swagger-ui/**"</span>).permitAll()
+                .anyRequest().authenticated())
+            .addFilterBefore(jwtAuthFilter,
+                <span class="cls">UsernamePasswordAuthenticationFilter</span>.<span class="kw">class</span>);
+        <span class="kw">return</span> http.build();
+    }
+
+    <span class="ann">@Bean</span>
+    <span class="kw">public</span> <span class="cls">BCryptPasswordEncoder</span> <span class="fn">passwordEncoder</span>() {
+        <span class="kw">return new</span> <span class="cls">BCryptPasswordEncoder</span>();
+    }
+}</div>
+  </div>
+
+  <!-- JobController -->
+  <div class="code-box" id="file-jobController" style="display:none">
+    <div class="code-box-head"><span class="fname">JobController.java</span><span class="flang">Java · Spring MVC</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros.controller;</span>
+
+<span class="ann">@RestController</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/api/v1/jobs"</span>)
+<span class="ann">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="cls">JobController</span> {
+
+    <span class="kw">private final</span> <span class="cls">JobService</span> jobService;
+
+    <span class="cm">/** GET /api/v1/jobs?page=0&size=20&location=Bangalore */</span>
+    <span class="ann">@GetMapping</span>
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">ApiResponse</span>&lt;<span class="cls">Page</span>&lt;<span class="cls">JobDTO</span>&gt;&gt;&gt; <span class="fn">getAllJobs</span>(
+            <span class="ann">@RequestParam</span>(<span class="str">"page"</span>) <span class="kw">int</span> page,
+            <span class="ann">@RequestParam</span>(<span class="str">"size"</span>) <span class="kw">int</span> size,
+            <span class="ann">@RequestParam</span>(required = <span class="kw">false</span>) <span class="cls">String</span> location,
+            <span class="ann">@RequestParam</span>(required = <span class="kw">false</span>) <span class="cls">String</span> skill) {
+        <span class="cls">Page</span>&lt;<span class="cls">JobDTO</span>&gt; jobs = jobService.findJobs(page, size, location, skill);
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.ok(
+            <span class="cls">ApiResponse</span>.success(jobs));
+    }
+
+    <span class="cm">/** GET /api/v1/jobs/{id} */</span>
+    <span class="ann">@GetMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">ApiResponse</span>&lt;<span class="cls">JobDTO</span>&gt;&gt; <span class="fn">getJobById</span>(
+            <span class="ann">@PathVariable</span> <span class="cls">Long</span> id) {
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.ok(
+            <span class="cls">ApiResponse</span>.success(jobService.findById(id)));
+    }
+
+    <span class="cm">/** POST /api/v1/jobs (Admin only) */</span>
+    <span class="ann">@PostMapping</span>
+    <span class="ann">@PreAuthorize</span>(<span class="str">"hasRole('ADMIN')"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">ApiResponse</span>&lt;<span class="cls">JobDTO</span>&gt;&gt; <span class="fn">createJob</span>(
+            <span class="ann">@Valid</span> <span class="ann">@RequestBody</span> <span class="cls">JobDTO</span> jobDTO) {
+        <span class="cls">JobDTO</span> saved = jobService.save(jobDTO);
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.status(<span class="num">201</span>)
+            .body(<span class="cls">ApiResponse</span>.success(saved));
+    }
+}</div>
+  </div>
+
+  <!-- AuthController -->
+  <div class="code-box" id="file-authController" style="display:none">
+    <div class="code-box-head"><span class="fname">AuthController.java</span><span class="flang">Java · JWT Auth</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros.controller;</span>
+
+<span class="ann">@RestController</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/api/v1/auth"</span>)
+<span class="ann">@RequiredArgsConstructor</span>
+<span class="kw">public class</span> <span class="cls">AuthController</span> {
+
+    <span class="kw">private final</span> <span class="cls">AuthenticationManager</span> authManager;
+    <span class="kw">private final</span> <span class="cls">JwtUtil</span> jwtUtil;
+    <span class="kw">private final</span> <span class="cls">UserService</span> userService;
+
+    <span class="ann">@PostMapping</span>(<span class="str">"/login"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">ApiResponse</span>&lt;<span class="cls">JwtResponse</span>&gt;&gt; <span class="fn">login</span>(
+            <span class="ann">@Valid</span> <span class="ann">@RequestBody</span> <span class="cls">LoginRequest</span> request) {
+
+        <span class="cls">Authentication</span> auth = authManager.authenticate(
+            <span class="kw">new</span> <span class="cls">UsernamePasswordAuthenticationToken</span>(
+                request.getName(), request.getPassword()));
+
+        <span class="cls">String</span> token = jwtUtil.generateToken(auth.getName());
+
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.ok(<span class="cls">ApiResponse</span>.success(
+            <span class="kw">new</span> <span class="cls">JwtResponse</span>(token, <span class="str">"Bearer"</span>, <span class="num">86400</span>)));
+    }
+
+    <span class="ann">@PostMapping</span>(<span class="str">"/register"</span>)
+    <span class="kw">public</span> <span class="cls">ResponseEntity</span>&lt;<span class="cls">ApiResponse</span>&lt;<span class="cls">String</span>&gt;&gt; <span class="fn">register</span>(
+            <span class="ann">@Valid</span> <span class="ann">@RequestBody</span> <span class="cls">RegisterRequest</span> request) {
+        userService.register(request);
+        <span class="kw">return</span> <span class="cls">ResponseEntity</span>.status(<span class="num">201</span>)
+            .body(<span class="cls">ApiResponse</span>.success(<span class="str">"User registered successfully"</span>));
+    }
+}</div>
+  </div>
+
+  <!-- JwtUtil -->
+  <div class="code-box" id="file-jwtUtil" style="display:none">
+    <div class="code-box-head"><span class="fname">JwtUtil.java</span><span class="flang">Java · JJWT 0.12</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros.security;</span>
+
+<span class="ann">@Component</span>
+<span class="kw">public class</span> <span class="cls">JwtUtil</span> {
+
+    <span class="ann">@Value</span>(<span class="str">"${jwt.secret}"</span>)
+    <span class="kw">private</span> <span class="cls">String</span> secret;
+
+    <span class="ann">@Value</span>(<span class="str">"${jwt.expiration.ms}"</span>)
+    <span class="kw">private long</span> expirationMs;
+
+    <span class="kw">private</span> <span class="cls">SecretKey</span> <span class="fn">getKey</span>() {
+        <span class="kw">return</span> <span class="cls">Keys</span>.hmacShaKeyFor(secret.getBytes(<span class="cls">StandardCharsets</span>.UTF_8));
+    }
+
+    <span class="kw">public</span> <span class="cls">String</span> <span class="fn">generateToken</span>(<span class="cls">String</span> username) {
+        <span class="kw">return</span> <span class="cls">Jwts</span>.builder()
+            .subject(username)
+            .issuedAt(<span class="kw">new</span> <span class="cls">Date</span>())
+            .expiration(<span class="kw">new</span> <span class="cls">Date</span>(<span class="cls">System</span>.currentTimeMillis() + expirationMs))
+            .signWith(<span class="fn">getKey</span>())
+            .compact();
+    }
+
+    <span class="kw">public</span> <span class="cls">String</span> <span class="fn">extractUsername</span>(<span class="cls">String</span> token) {
+        <span class="kw">return</span> <span class="cls">Jwts</span>.parser()
+            .verifyWith(<span class="fn">getKey</span>()).build()
+            .parseSignedClaims(token)
+            .getPayload().getSubject();
+    }
+
+    <span class="kw">public boolean</span> <span class="fn">isTokenValid</span>(<span class="cls">String</span> token) {
+        <span class="kw">try</span> {
+            <span class="fn">extractUsername</span>(token);
+            <span class="kw">return true</span>;
+        } <span class="kw">catch</span> (<span class="cls">JwtException</span> e) {
+            <span class="kw">return false</span>;
+        }
+    }
+}</div>
+  </div>
+
+  <!-- User Entity -->
+  <div class="code-box" id="file-userEntity" style="display:none">
+    <div class="code-box-head"><span class="fname">User.java</span><span class="flang">Java · JPA Entity</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros.model;</span>
+
+<span class="ann">@Entity</span>
+<span class="ann">@Table</span>(name = <span class="str">"users"</span>)
+<span class="ann">@Data</span>
+<span class="ann">@NoArgsConstructor</span>
+<span class="ann">@AllArgsConstructor</span>
+<span class="ann">@Builder</span>
+<span class="kw">public class</span> <span class="cls">User</span> <span class="kw">implements</span> <span class="cls">UserDetails</span> {
+
+    <span class="ann">@Id</span>
+    <span class="ann">@GeneratedValue</span>(strategy = <span class="cls">GenerationType</span>.IDENTITY)
+    <span class="kw">private</span> <span class="cls">Long</span> id;
+
+    <span class="ann">@Column</span>(nullable = <span class="kw">false</span>, length = <span class="num">100</span>)
+    <span class="kw">private</span> <span class="cls">String</span> name;
+
+    <span class="ann">@Column</span>(nullable = <span class="kw">false</span>, unique = <span class="kw">true</span>)
+    <span class="kw">private</span> <span class="cls">String</span> email;
+
+    <span class="ann">@Column</span>(nullable = <span class="kw">false</span>)
+    <span class="kw">private</span> <span class="cls">String</span> password;
+
+    <span class="ann">@Enumerated</span>(<span class="cls">EnumType</span>.STRING)
+    <span class="kw">private</span> <span class="cls">Role</span> role = <span class="cls">Role</span>.USER;
+
+    <span class="ann">@OneToMany</span>(mappedBy = <span class="str">"user"</span>, cascade = <span class="cls">CascadeType</span>.ALL)
+    <span class="kw">private</span> <span class="cls">List</span>&lt;<span class="cls">Resume</span>&gt; resumes;
+
+    <span class="ann">@Column</span>(name = <span class="str">"created_at"</span>)
+    <span class="kw">private</span> <span class="cls">LocalDateTime</span> createdAt;
+
+    <span class="ann">@PrePersist</span>
+    <span class="kw">protected void</span> <span class="fn">onCreate</span>() {
+        createdAt = <span class="cls">LocalDateTime</span>.now();
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">Collection</span>&lt;? <span class="kw">extends</span> <span class="cls">GrantedAuthority</span>&gt; <span class="fn">getAuthorities</span>() {
+        <span class="kw">return</span> <span class="cls">List</span>.of(<span class="kw">new</span> <span class="cls">SimpleGrantedAuthority</span>(<span class="str">"ROLE_"</span> + role.name()));
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> <span class="cls">String</span> <span class="fn">getUsername</span>() { <span class="kw">return</span> email; }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">isAccountNonExpired</span>() { <span class="kw">return true</span>; }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">isEnabled</span>() { <span class="kw">return true</span>; }
+}</div>
+  </div>
+
+  <!-- JobRepository -->
+  <div class="code-box" id="file-jobRepository" style="display:none">
+    <div class="code-box-head"><span class="fname">JobRepository.java</span><span class="flang">Java · Spring Data JPA</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros.repository;</span>
+
+<span class="ann">@Repository</span>
+<span class="kw">public interface</span> <span class="cls">JobRepository</span> <span class="kw">extends</span> <span class="cls">JpaRepository</span>&lt;<span class="cls">Job</span>, <span class="cls">Long</span>&gt; {
+
+    <span class="cm">// Spring Data generates SQL automatically from method name</span>
+    <span class="cls">Page</span>&lt;<span class="cls">Job</span>&gt; <span class="fn">findByIsActiveTrue</span>(<span class="cls">Pageable</span> pageable);
+
+    <span class="cls">Page</span>&lt;<span class="cls">Job</span>&gt; <span class="fn">findByLocationContainingIgnoreCase</span>(
+        <span class="cls">String</span> location, <span class="cls">Pageable</span> pageable);
+
+    <span class="ann">@Query</span>(<span class="str">"SELECT j FROM Job j WHERE j.isActive = true " +
+           "AND (:location IS NULL OR LOWER(j.location) LIKE LOWER(CONCAT('%',:location,'%'))) " +
+           "AND (:skill IS NULL OR LOWER(j.skills) LIKE LOWER(CONCAT('%',:skill,'%')))"</span>)
+    <span class="cls">Page</span>&lt;<span class="cls">Job</span>&gt; <span class="fn">findByFilters</span>(
+        <span class="ann">@Param</span>(<span class="str">"location"</span>) <span class="cls">String</span> location,
+        <span class="ann">@Param</span>(<span class="str">"skill"</span>) <span class="cls">String</span> skill,
+        <span class="cls">Pageable</span> pageable);
+
+    <span class="ann">@Query</span>(<span class="str">"SELECT COUNT(j) FROM Job j WHERE j.createdAt >= :since AND j.isActive = true"</span>)
+    <span class="cls">Long</span> <span class="fn">countJobsPostedSince</span>(<span class="ann">@Param</span>(<span class="str">"since"</span>) <span class="cls">LocalDateTime</span> since);
+
+    <span class="cls">List</span>&lt;<span class="cls">Job</span>&gt; <span class="fn">findTop6ByIsActiveTrueOrderByCreatedAtDesc</span>();
+}</div>
+  </div>
+
+  <!-- JobServiceImpl -->
+  <div class="code-box" id="file-jobServiceImpl" style="display:none">
+    <div class="code-box-head"><span class="fname">JobServiceImpl.java</span><span class="flang">Java · Service Layer</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros.service;</span>
+
+<span class="ann">@Service</span>
+<span class="ann">@RequiredArgsConstructor</span>
+<span class="ann">@Slf4j</span>
+<span class="kw">public class</span> <span class="cls">JobServiceImpl</span> <span class="kw">implements</span> <span class="cls">JobService</span> {
+
+    <span class="kw">private final</span> <span class="cls">JobRepository</span> jobRepository;
+    <span class="kw">private final</span> <span class="cls">ModelMapper</span> modelMapper;
+
+    <span class="ann">@Override</span>
+    <span class="ann">@Transactional</span>(readOnly = <span class="kw">true</span>)
+    <span class="kw">public</span> <span class="cls">Page</span>&lt;<span class="cls">JobDTO</span>&gt; <span class="fn">findJobs</span>(<span class="kw">int</span> page, <span class="kw">int</span> size,
+            <span class="cls">String</span> location, <span class="cls">String</span> skill) {
+
+        log.info(<span class="str">"Fetching jobs - page={}, size={}, location={}, skill={}"</span>,
+            page, size, location, skill);
+
+        <span class="cls">Pageable</span> pageable = <span class="cls">PageRequest</span>.of(page, size,
+            <span class="cls">Sort</span>.by(<span class="str">"createdAt"</span>).descending());
+
+        <span class="cls">Page</span>&lt;<span class="cls">Job</span>&gt; jobs = jobRepository.findByFilters(location, skill, pageable);
+
+        <span class="kw">return</span> jobs.map(job ->
+            modelMapper.map(job, <span class="cls">JobDTO</span>.<span class="kw">class</span>));
+    }
+
+    <span class="ann">@Override</span>
+    <span class="ann">@Transactional</span>(readOnly = <span class="kw">true</span>)
+    <span class="kw">public</span> <span class="cls">JobDTO</span> <span class="fn">findById</span>(<span class="cls">Long</span> id) {
+        <span class="cls">Job</span> job = jobRepository.findById(id)
+            .orElseThrow(() -> <span class="kw">new</span> <span class="cls">ResourceNotFoundException</span>(
+                <span class="str">"Job not found with id: "</span> + id));
+        <span class="kw">return</span> modelMapper.map(job, <span class="cls">JobDTO</span>.<span class="kw">class</span>);
+    }
+}</div>
+  </div>
+
+  <!-- Main App -->
+  <div class="code-box" id="file-mainApp" style="display:none">
+    <div class="code-box-head"><span class="fname">CareerOsApplication.java</span><span class="flang">Java · Spring Boot Entry Point</span></div>
+    <div class="code-pre"><span class="pkg">package com.careeros;</span>
+
+<span class="kw">import</span> org.springframework.boot.SpringApplication;
+<span class="kw">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="kw">import</span> org.springframework.scheduling.annotation.EnableScheduling;
+
+<span class="ann">@SpringBootApplication</span>
+<span class="ann">@EnableScheduling</span>
+<span class="kw">public class</span> <span class="cls">CareerOsApplication</span> {
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="cls">String</span>[] args) {
+        <span class="cls">SpringApplication</span>.run(<span class="cls">CareerOsApplication</span>.<span class="kw">class</span>, args);
+    }
+}</div>
+  </div>
+
+</div><!-- end code-panel -->
+</div><!-- end arch-grid -->
+
+<!-- DB SCHEMA -->
+<div class="section" style="margin-top:32px">
+  <div class="section-head"><div class="section-title"><span class="dot"></span>MySQL Database Schema</div><span class="badge badge-blue">6 tables</span></div>
+  <div class="db-grid">
+    <div class="db-table">
+      <div class="db-table-head">&#128101; users</div>
+      <div class="db-col"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">name</span><span class="col-type">VARCHAR(100)</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">email</span><span class="col-type">VARCHAR(150)</span><span class="col-nn">NN UNIQUE</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">password</span><span class="col-type">VARCHAR(255)</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">role</span><span class="col-type">ENUM</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">created_at</span><span class="col-type">DATETIME</span><span class="col-nn">NN</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-head">&#128188; jobs</div>
+      <div class="db-col"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">title</span><span class="col-type">VARCHAR(200)</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">company</span><span class="col-type">VARCHAR(150)</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">location</span><span class="col-type">VARCHAR(100)</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">salary_lpa</span><span class="col-type">DECIMAL(5,2)</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">skills</span><span class="col-type">TEXT</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">is_active</span><span class="col-type">TINYINT(1)</span><span class="col-nn">DEFAULT 1</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">created_at</span><span class="col-type">DATETIME</span><span class="col-nn">NN</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-head">&#128196; resumes</div>
+      <div class="db-col"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key fk">FK</span><span class="col-name">user_id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">template_name</span><span class="col-type">VARCHAR(100)</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">content_json</span><span class="col-type">LONGTEXT</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">is_primary</span><span class="col-type">TINYINT(1)</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">updated_at</span><span class="col-type">DATETIME</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-head">&#129518; aptitude_questions</div>
+      <div class="db-col"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">category</span><span class="col-type">ENUM</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">question_text</span><span class="col-type">TEXT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">options_json</span><span class="col-type">JSON</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">correct_option</span><span class="col-type">TINYINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">difficulty</span><span class="col-type">ENUM</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-head">&#128187; coding_problems</div>
+      <div class="db-col"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">title</span><span class="col-type">VARCHAR(200)</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">description</span><span class="col-type">LONGTEXT</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">difficulty</span><span class="col-type">ENUM</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">test_cases_json</span><span class="col-type">JSON</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">topics</span><span class="col-type">VARCHAR(255)</span></div>
+    </div>
+    <div class="db-table">
+      <div class="db-table-head">&#128172; chat_history</div>
+      <div class="db-col"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key fk">FK</span><span class="col-name">user_id</span><span class="col-type">BIGINT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">session_id</span><span class="col-type">VARCHAR(64)</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">role</span><span class="col-type">ENUM</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">content</span><span class="col-type">TEXT</span><span class="col-nn">NN</span></div>
+      <div class="db-col"><span class="col-key" style="width:28px"></span><span class="col-name">created_at</span><span class="col-type">DATETIME</span><span class="col-nn">NN</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end page-wrap -->
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><div style="font-family:var(--display);font-size:18px;font-weight:800">Career<span style="color:var(--green2)">OS</span></div><p>Full-stack Java · Spring Boot 3.2.4 · Java 21 · MySQL 8</p></div>
+    <div class="footer-links"><h4>Backend</h4><ul><li><a href="backend.html">Architecture</a></li><li><a href="api-status.html">API Status</a></li><li><a href="springboot.html">Spring Boot</a></li><li><a href="java.html">Java</a></li></ul></div>
+    <div class="footer-links"><h4>Frontend</h4><ul><li><a href="index.html">Dashboard</a></li><li><a href="jobs.html">Jobs</a></li><li><a href="chatbot.html">AI Chat</a></li></ul></div>
+  </div>
+  <div class="footer-bottom"><span>© 2025 CareerOS · Full-Stack Java Project</span></div>
+</footer>
+
+<script src="nav.js"></script>
+<script>
+const files = ['securityConfig','jobController','authController','jwtUtil','userEntity','jobRepository','jobServiceImpl','mainApp','corsConfig','swaggerConfig','userController','aptitudeController','codingController','aiChatController','resumeController'];
+function showFile(id){
+  // hide all
+  files.forEach(f=>{
+    const el=document.getElementById('file-'+f);
+    if(el) el.style.display='none';
+  });
+  // show selected
+  const target=document.getElementById('file-'+id);
+  if(target){ target.style.display='block'; target.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+  // mark active
+  document.querySelectorAll('.tree-file').forEach(el=>el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+</script>
+</body>
+</html>
